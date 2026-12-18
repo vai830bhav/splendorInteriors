@@ -14,14 +14,24 @@ function normalizeOrigin(origin: string): string {
   return origin.trim().replace(/\/+$/, '');
 }
 
-const rawOrigins = [process.env.FRONTEND_URL || 'http://localhost:5173', process.env.CORS_ORIGINS || '']
+const rawOrigins = [
+  process.env.FRONTEND_URL || 'http://localhost:5173',
+  process.env.CORS_ORIGINS || '',
+  'https://splendor-interiors-frontend.onrender.com',
+]
   .join(',')
   .split(',')
   .map(normalizeOrigin)
   .filter(Boolean);
 
 const allowedOrigins = Array.from(new Set(rawOrigins));
+const configuredFrontendOrigins = (process.env.FRONTEND_URL || '')
+  .split(',')
+  .map(normalizeOrigin)
+  .filter(Boolean);
 const primaryFrontendUrl =
+  configuredFrontendOrigins.find((o) => !o.includes('*') && o.startsWith('https://')) ||
+  configuredFrontendOrigins.find((o) => !o.includes('*')) ||
   allowedOrigins.find((o) => !o.includes('*') && o.startsWith('https://')) ||
   allowedOrigins.find((o) => !o.includes('*')) ||
   'http://localhost:5173';

@@ -95,14 +95,19 @@ test('GET /robots.txt returns valid crawler rules without checkout disallow', as
   });
 });
 
-test('CORS allows localhost frontend and blocks unknown origins', async () => {
+test('CORS allows localhost and Render frontend origins and blocks unknown origins', async () => {
   await withServer(async (baseUrl) => {
-    const allowed = await fetch(`${baseUrl}/api/health`, {
-      headers: { Origin: 'http://localhost:5173' },
-    });
-    assert.equal(allowed.status, 200);
-    assert.equal(allowed.headers.get('access-control-allow-origin'), 'http://localhost:5173');
-    assert.equal(allowed.headers.get('access-control-allow-credentials'), 'true');
+    for (const origin of [
+      'http://localhost:5173',
+      'https://splendor-interiors-frontend.onrender.com',
+    ]) {
+      const allowed = await fetch(`${baseUrl}/api/health`, {
+        headers: { Origin: origin },
+      });
+      assert.equal(allowed.status, 200);
+      assert.equal(allowed.headers.get('access-control-allow-origin'), origin);
+      assert.equal(allowed.headers.get('access-control-allow-credentials'), 'true');
+    }
 
     const blocked = await fetch(`${baseUrl}/api/health`, {
       headers: { Origin: 'https://unauthorized-example.com' },
