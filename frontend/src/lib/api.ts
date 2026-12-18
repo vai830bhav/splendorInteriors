@@ -1,6 +1,13 @@
 import axios from 'axios';
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+export function normalizeApiBase(rawUrl?: string): string {
+  const cleaned = (rawUrl || '').trim().replace(/\/+$/, '');
+  if (!cleaned) return '/api';
+  if (cleaned === '/api' || cleaned.endsWith('/api')) return cleaned;
+  return `${cleaned}/api`;
+}
+
+const API_BASE = normalizeApiBase(import.meta.env.VITE_API_URL);
 
 export const AUTH_TOKEN_KEY = 'splendor_auth_token';
 

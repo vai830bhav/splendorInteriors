@@ -16,6 +16,7 @@ import { getPublicConfig } from '../services/settings.service.js';
 import { inquiryLimiter } from '../middleware/rateLimit.js';
 
 const router = Router();
+export const categoriesRouter = Router();
 
 function formatProductForClient(
   p: IProduct & { category?: { id?: string; _id?: unknown; name: string; slug: string } | null }
@@ -84,8 +85,8 @@ router.get(
   })
 );
 
-router.get(
-  '/categories',
+categoriesRouter.get(
+  '/',
   asyncHandler(async (_req, res) => {
     const [categories, counts] = await Promise.all([
       CategoryModel.find({ isActive: true }).sort({ displayOrder: 1 }),
@@ -105,8 +106,8 @@ router.get(
   })
 );
 
-router.get(
-  '/categories/:slug',
+categoriesRouter.get(
+  '/:slug',
   asyncHandler(async (req, res) => {
     const category = await CategoryModel.findOne({
       slug: String(req.params.slug),

@@ -29,7 +29,7 @@ export async function connectDatabase(): Promise<typeof mongoose> {
   }
 
   await mongoose.connect(env.mongodbUri, {
-    serverSelectionTimeoutMS: 8000,
+    serverSelectionTimeoutMS: 15000,
   });
 
   return mongoose;

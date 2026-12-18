@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { createApp } from '../src/app.js';
+import { CategoryModel, ProductModel } from '../src/models/index.js';
 
 async function withServer(fn: (baseUrl: string) => Promise<void>) {
   const app = createApp();
@@ -92,4 +93,60 @@ test('GET /robots.txt returns valid crawler rules without checkout disallow', as
     assert.doesNotMatch(text, /Disallow: \/checkout/);
     assert.match(text, /Sitemap:/);
   });
+});
+
+test('CORS allows localhost frontend and blocks unknown origins', async () => {
+  await withServer(async (baseUrl) => {
+    const allowed = await fetch(`${baseUrl}/api/health`, {
+      headers: { Origin: 'http://localhost:5173' },
+    });
+    assert.equal(allowed.status, 200);
+    assert.equal(allowed.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+    assert.equal(allowed.headers.get('access-control-allow-credentials'), 'true');
+
+    const blocked = await fetch(`${baseUrl}/api/health`, {
+      headers: { Origin: 'https://unauthorized-example.com' },
+    });
+    assert.equal(blocked.status, 403);
+  });
+});
+
+test('GET /api/categories returns active categories with product counts', async () => {
+  const originalFind = CategoryModel.find.bind(CategoryModel);
+  const originalAggregate = ProductModel.aggregate.bind(ProductModel);
+
+  (CategoryModel as unknown as Record<string, unknown>).find = () => ({
+    sort: async () => [
+      {
+        id: 'cat-sofas',
+        toJSON: () => ({
+          id: 'cat-sofas',
+          name: 'Sofas & Seating',
+          slug: 'sofas-seating',
+          isActive: true,
+        }),
+      },
+    ],
+  });
+  (ProductModel as unknown as Record<string, unknown>).aggregate = async () => [
+    { _id: 'cat-sofas', count: 4 },
+  ];
+
+  try {
+    await withServer(async (baseUrl) => {
+      const res = await fetch(`${baseUrl}/api/categories`);
+      assert.equal(res.status, 200);
+      const body = (await res.json()) as {
+        success: boolean;
+        categories: Array<{ name: string; slug: string; _count: { products: number } }>;
+      };
+      assert.equal(body.success, true);
+      assert.equal(body.categories.length, 1);
+      assert.equal(body.categories[0].name, 'Sofas & Seating');
+      assert.equal(body.categories[0]._count.products, 4);
+    });
+  } finally {
+    (CategoryModel as unknown as Record<string, unknown>).find = originalFind;
+    (ProductModel as unknown as Record<string, unknown>).aggregate = originalAggregate;
+  }
 });

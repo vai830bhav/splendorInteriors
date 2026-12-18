@@ -153,8 +153,8 @@ export function AdminSettingsPage() {
           <p className="font-semibold text-[#1F1A17]">Image Storage Provider</p>
           <p className="text-[#6E6259]">
             {config?.storage?.cloudinaryConfigured
-              ? 'Cloudinary cloud storage active'
-              : 'Local /uploads active (add CLOUDINARY_* env vars for cloud CDN)'}
+              ? 'Cloudinary cloud storage active (persistent across Render deployments)'
+              : 'Local /uploads active — configure CLOUDINARY_* env vars in Render for persistent cloud image uploads'}
           </p>
         </div>
         <CheckCircle2

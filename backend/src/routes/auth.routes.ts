@@ -32,11 +32,22 @@ const addressSchema = z.object({
   isDefault: z.boolean().optional(),
 });
 
+function getAuthCookieBaseOptions() {
+  const isHttpsDeployment =
+    env.nodeEnv === 'production' &&
+    (env.backendPublicUrl.startsWith('https://') ||
+      env.primaryFrontendUrl.startsWith('https://'));
+
+  return {
+    httpOnly: true,
+    sameSite: (isHttpsDeployment ? 'none' : 'lax') as 'none' | 'lax',
+    secure: isHttpsDeployment,
+  };
+}
+
 function setAuthCookie(res: import('express').Response, token: string) {
   res.cookie('splendor_token', token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: env.nodeEnv === 'production',
+    ...getAuthCookieBaseOptions(),
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 }
@@ -151,7 +162,7 @@ router.post(
 );
 
 router.post('/logout', (_req, res) => {
-  res.clearCookie('splendor_token');
+  res.clearCookie('splendor_token', getAuthCookieBaseOptions());
   res.json({ success: true, message: 'Logged out.' });
 });
 

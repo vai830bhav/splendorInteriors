@@ -6,7 +6,7 @@ import { asyncHandler } from '../utils/errors.js';
 const router = Router();
 
 router.get('/robots.txt', (_req, res) => {
-  const siteUrl = env.frontendUrl.replace(/\/$/, '');
+  const siteUrl = env.primaryFrontendUrl;
   res.type('text/plain').send(
     [
       'User-agent: *',
@@ -21,7 +21,7 @@ router.get('/robots.txt', (_req, res) => {
 router.get(
   '/sitemap.xml',
   asyncHandler(async (_req, res) => {
-    const siteUrl = env.frontendUrl.replace(/\/$/, '');
+    const siteUrl = env.primaryFrontendUrl;
     const [categories, products] = await Promise.all([
       CategoryModel.find({ isActive: true }).select('slug updatedAt').lean(),
       ProductModel.find({ isActive: true }).select('slug updatedAt').lean(),
