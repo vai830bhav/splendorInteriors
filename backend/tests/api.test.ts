@@ -95,11 +95,12 @@ test('GET /robots.txt returns valid crawler rules without checkout disallow', as
   });
 });
 
-test('CORS allows localhost and Render frontend origins and blocks unknown origins', async () => {
+test('CORS allows localhost and Render frontend origins (including OPTIONS preflight) and blocks unknown origins', async () => {
   await withServer(async (baseUrl) => {
     for (const origin of [
       'http://localhost:5173',
       'https://splendor-interiors-frontend.onrender.com',
+      'https://splendor-interiors-docker-frontend.onrender.com',
     ]) {
       const allowed = await fetch(`${baseUrl}/api/health`, {
         headers: { Origin: origin },
@@ -107,6 +108,18 @@ test('CORS allows localhost and Render frontend origins and blocks unknown origi
       assert.equal(allowed.status, 200);
       assert.equal(allowed.headers.get('access-control-allow-origin'), origin);
       assert.equal(allowed.headers.get('access-control-allow-credentials'), 'true');
+
+      const preflight = await fetch(`${baseUrl}/api/categories`, {
+        method: 'OPTIONS',
+        headers: {
+          Origin: origin,
+          'Access-Control-Request-Method': 'GET',
+          'Access-Control-Request-Headers': 'Authorization, Content-Type',
+        },
+      });
+      assert.equal(preflight.status, 204);
+      assert.equal(preflight.headers.get('access-control-allow-origin'), origin);
+      assert.equal(preflight.headers.get('access-control-allow-credentials'), 'true');
     }
 
     const blocked = await fetch(`${baseUrl}/api/health`, {

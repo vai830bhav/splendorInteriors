@@ -56,18 +56,22 @@ export function createApp() {
     })
   );
 
-  app.use(
-    cors({
-      origin: (origin, callback) => {
-        if (!origin || isOriginAllowed(origin)) {
-          callback(null, true);
-        } else {
-          callback(new AppError('CORS policy blocked this origin.', 403, 'CORS_BLOCKED'));
-        }
-      },
-      credentials: true,
-    })
-  );
+  const corsOptions: cors.CorsOptions = {
+    origin: (origin, callback) => {
+      if (!origin || isOriginAllowed(origin)) {
+        callback(null, true);
+      } else {
+        callback(new AppError('CORS policy blocked this origin.', 403, 'CORS_BLOCKED'));
+      }
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+    optionsSuccessStatus: 204,
+  };
+
+  app.use(cors(corsOptions));
+  app.options('*', cors(corsOptions));
 
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true }));

@@ -15,9 +15,12 @@ function normalizeOrigin(origin: string): string {
 }
 
 const rawOrigins = [
-  process.env.FRONTEND_URL || 'http://localhost:5173',
+  process.env.FRONTEND_URL || '',
   process.env.CORS_ORIGINS || '',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
   'https://splendor-interiors-frontend.onrender.com',
+  'https://splendor-interiors-docker-frontend.onrender.com',
 ]
   .join(',')
   .split(',')
