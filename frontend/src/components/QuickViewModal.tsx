@@ -1,0 +1,146 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { X, MessageCircle, ArrowRight, Phone, Mail } from 'lucide-react';
+import { useStore } from '../context/StoreContext';
+import { buildWhatsAppUrl, formatINR, onImageErrorFallback } from '../lib/format';
+
+export function QuickViewModal() {
+  const { quickViewProduct, setQuickViewProduct, config } = useStore();
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (quickViewProduct) {
+      setSelectedVariantId(
+        quickViewProduct.variants.length > 0 ? quickViewProduct.variants[0].id : null
+      );
+    }
+  }, [quickViewProduct]);
+
+  if (!quickViewProduct) return null;
+
+  const activeVariant = quickViewProduct.variants.find((v) => v.id === selectedVariantId) || null;
+  const price = Number(activeVariant ? activeVariant.price : quickViewProduct.basePrice);
+  const imageUrl =
+    activeVariant?.imageUrl || quickViewProduct.images[0]?.url || '/images/hero-living.jpg';
+  const primaryPhone = config?.primaryWhatsappNumber || '8341162234';
+
+  const whatsappUrl = buildWhatsAppUrl(
+    primaryPhone,
+    `Hello Splendor Interiors! I would like to enquire about "${quickViewProduct.name}" (${
+      activeVariant ? `${activeVariant.colorName} / ${activeVariant.size} - ` : ''
+    }SKU: ${activeVariant?.sku || quickViewProduct.sku}, Price: ${formatINR(price)}).`
+  );
+
+  return (
+    <div
+      className="fixed inset-0 z-[65] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+      onClick={() => setQuickViewProduct(null)}
+    >
+      <div
+        className="bg-[#FAF7F2] rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-[#E3D9C8] grid grid-cols-1 md:grid-cols-2"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="aspect-square md:aspect-auto bg-[#EFE9DF]">
+          <img
+            src={imageUrl}
+            alt={quickViewProduct.name}
+            onError={onImageErrorFallback}
+            className="w-full h-full object-cover"
+          />
+        </div>
+
+        <div className="p-6 sm:p-8 flex flex-col justify-between gap-5 relative">
+          <button
+            type="button"
+            onClick={() => setQuickViewProduct(null)}
+            aria-label="Close quick view"
+            className="absolute top-4 right-4 p-2 rounded-full bg-white text-[#2C1E16] hover:bg-[#EFE9DF]"
+          >
+            <X className="w-4 h-4" />
+          </button>
+
+          <div className="space-y-3 pr-8">
+            <p className="text-xs uppercase tracking-[0.16em] text-[#94743D] font-semibold">
+              {quickViewProduct.category?.name || 'Collection'}
+            </p>
+            <h3 className="font-display text-2xl font-semibold text-[#1F1A17]">
+              {quickViewProduct.name}
+            </h3>
+            <p className="text-2xl font-bold text-[#2C1E16]">{formatINR(price)}</p>
+            <p className="text-sm text-[#6E6259] leading-relaxed">
+              {quickViewProduct.shortDescription}
+            </p>
+
+            <div className="text-xs text-[#4A3528] space-y-1 pt-2 border-t border-[#E3D9C8]">
+              <p>
+                <span className="font-semibold">Material:</span> {quickViewProduct.material}
+              </p>
+              <p>
+                <span className="font-semibold">Dimensions:</span> {quickViewProduct.dimensions}
+              </p>
+            </div>
+
+            {quickViewProduct.variants.length > 0 && (
+              <div className="pt-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#6E6259] mb-2">
+                  Available Options
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {quickViewProduct.variants.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => setSelectedVariantId(v.id)}
+                      className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${
+                        selectedVariantId === v.id
+                          ? 'bg-[#2C1E16] text-white border-[#2C1E16]'
+                          : 'bg-white text-[#2C1E16] border-[#D8CDBE] hover:border-[#B5945B]'
+                      }`}
+                    >
+                      {v.colorName} · {v.size}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-2.5">
+            <div className="flex gap-2.5">
+              <Link
+                to={`/product/${quickViewProduct.slug}#enquiry`}
+                onClick={() => setQuickViewProduct(null)}
+                className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-[#2C1E16] text-[#FAF7F2] text-sm font-semibold hover:bg-[#B5945B] hover:text-[#1F1A17] transition-colors"
+              >
+                <Mail className="w-4 h-4" /> Enquire Now
+              </Link>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-full bg-[#1E6E43] text-white text-sm font-semibold hover:bg-[#165533] transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" /> WhatsApp
+              </a>
+            </div>
+            <div className="flex items-center justify-between pt-1">
+              <a
+                href={`tel:${primaryPhone}`}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2C1E16] hover:text-[#94743D]"
+              >
+                <Phone className="w-3.5 h-3.5 text-[#B5945B]" /> Call {primaryPhone}
+              </a>
+              <Link
+                to={`/product/${quickViewProduct.slug}`}
+                onClick={() => setQuickViewProduct(null)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#94743D] hover:text-[#2C1E16]"
+              >
+                Full Details <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
