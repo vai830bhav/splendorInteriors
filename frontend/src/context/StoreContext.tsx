@@ -82,15 +82,31 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refreshConfig = useCallback(async () => {
-    try {
-      const [cfgRes, catRes] = await Promise.all([
-        api.get('/config/public'),
-        api.get('/categories'),
-      ]);
-      if (cfgRes.data?.config) setConfig(cfgRes.data.config);
-      if (catRes.data?.categories) setCategories(catRes.data.categories);
-    } catch {
-      // Fallback config remains active
+    const [cfgResult, catResult] = await Promise.allSettled([
+      api.get('/config/public'),
+      api.get('/categories'),
+    ]);
+
+    if (cfgResult.status === 'fulfilled') {
+      if (cfgResult.value.data?.config) {
+        setConfig(cfgResult.value.data.config);
+      }
+    } else {
+      console.error('Failed to load public store config:', cfgResult.reason);
+    }
+
+    if (catResult.status === 'fulfilled') {
+      const payload = catResult.value.data;
+      const list = Array.isArray(payload?.categories)
+        ? payload.categories
+        : Array.isArray(payload)
+          ? payload
+          : null;
+      if (list) {
+        setCategories(list);
+      }
+    } else {
+      console.error('Failed to load categories:', catResult.reason);
     }
   }, []);
 
