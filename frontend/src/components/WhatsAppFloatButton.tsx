@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { MessageCircle, X, ExternalLink } from 'lucide-react';
+import { LUXURY_EASE } from './MotionPrimitives';
 import { useStore } from '../context/StoreContext';
 import {
   buildWhatsAppUrl,
@@ -20,8 +22,15 @@ export function WhatsAppFloatButton() {
 
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
-      {open && (
-        <div className="w-80 bg-white rounded-2xl shadow-2xl border border-[#E3D9C8] overflow-hidden">
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: 12, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.96 }}
+            transition={{ duration: 0.22, ease: LUXURY_EASE }}
+            className="w-80 bg-white rounded-2xl shadow-2xl border border-[#E3D9C8] overflow-hidden"
+          >
           <div className="bg-[#2C1E16] text-white px-4 py-3.5 flex items-center justify-between">
             <div>
               <p className="font-display text-lg font-semibold">Chat on WhatsApp</p>
@@ -87,9 +96,10 @@ export function WhatsAppFloatButton() {
                 ))}
               </div>
             </div>
-          </div>
-        </div>
-      )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <button
         type="button"

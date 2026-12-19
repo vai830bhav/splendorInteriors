@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { StoreProvider } from './context/StoreContext';
 import { Layout } from './components/Layout';
 import { HomePage } from './pages/HomePage';
@@ -24,8 +25,9 @@ import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
 
 export function App() {
   return (
-    <BrowserRouter>
-      <StoreProvider>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <StoreProvider>
         <Routes>
           {/* Customer Catalogue & Enquiry Interface */}
           <Route element={<Layout />}>
@@ -62,8 +64,9 @@ export function App() {
             <Route path="settings" element={<AdminSettingsPage />} />
           </Route>
         </Routes>
-      </StoreProvider>
-    </BrowserRouter>
+        </StoreProvider>
+      </BrowserRouter>
+    </MotionConfig>
   );
 }
 

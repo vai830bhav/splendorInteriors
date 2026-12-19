@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { LUXURY_EASE, RevealSection } from '../components/MotionPrimitives';
 import {
   CheckCircle2,
   Mail,
@@ -265,17 +267,24 @@ export function ProductDetailsPage() {
               setZoomPos({ x, y });
             }}
           >
-            <img
-              src={currentImgUrl}
-              alt={product.name}
-              onError={onImageErrorFallback}
-              style={
-                zoomActive
-                  ? { transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`, transform: 'scale(1.65)' }
-                  : undefined
-              }
-              className="w-full h-full object-cover transition-transform duration-200"
-            />
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={currentImgUrl}
+                src={currentImgUrl}
+                alt={product.name}
+                onError={onImageErrorFallback}
+                initial={{ opacity: 0.45 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0.45 }}
+                transition={{ duration: 0.28, ease: LUXURY_EASE }}
+                style={
+                  zoomActive
+                    ? { transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`, transform: 'scale(1.65)' }
+                    : undefined
+                }
+                className="w-full h-full object-cover transition-transform duration-200"
+              />
+            </AnimatePresence>
             <span className="absolute bottom-4 right-4 px-3 py-1.5 rounded-full bg-white/90 text-[#2C1E16] text-xs font-medium inline-flex items-center gap-1.5 shadow-sm">
               <ZoomIn className="w-3.5 h-3.5 text-[#B5945B]" /> Hover to zoom
             </span>

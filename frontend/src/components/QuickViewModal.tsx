@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { X, MessageCircle, ArrowRight, Phone, Mail } from 'lucide-react';
+import { LUXURY_EASE } from './MotionPrimitives';
 import { useStore } from '../context/StoreContext';
 import {
   buildWhatsAppUrl,
@@ -21,30 +23,53 @@ export function QuickViewModal() {
     }
   }, [quickViewProduct]);
 
-  if (!quickViewProduct) return null;
+  useEffect(() => {
+    if (!quickViewProduct) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setQuickViewProduct(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [quickViewProduct, setQuickViewProduct]);
 
-  const activeVariant = quickViewProduct.variants.find((v) => v.id === selectedVariantId) || null;
-  const price = Number(activeVariant ? activeVariant.price : quickViewProduct.basePrice);
+  const activeVariant = quickViewProduct
+    ? quickViewProduct.variants.find((v) => v.id === selectedVariantId) || null
+    : null;
+  const price = quickViewProduct
+    ? Number(activeVariant ? activeVariant.price : quickViewProduct.basePrice)
+    : 0;
   const imageUrl =
-    activeVariant?.imageUrl || quickViewProduct.images[0]?.url || '/images/hero-living.jpg';
+    activeVariant?.imageUrl || quickViewProduct?.images[0]?.url || '/images/hero-living.jpg';
   const primaryPhone = config?.primaryWhatsappNumber || DEFAULT_WHATSAPP_NUMBER;
 
-  const whatsappUrl = buildWhatsAppUrl(
-    primaryPhone,
-    `Hello Splendor Interiors, I am interested in "${quickViewProduct.name}" (${
-      activeVariant ? `${activeVariant.colorName} / ${activeVariant.size} - ` : ''
-    }SKU: ${activeVariant?.sku || quickViewProduct.sku}, Price: ${formatINR(price)}). Please share more details.`
-  );
+  const whatsappUrl = quickViewProduct
+    ? buildWhatsAppUrl(
+        primaryPhone,
+        `Hello Splendor Interiors, I am interested in "${quickViewProduct.name}" (${
+          activeVariant ? `${activeVariant.colorName} / ${activeVariant.size} - ` : ''
+        }SKU: ${activeVariant?.sku || quickViewProduct.sku}, Price: ${formatINR(price)}). Please share more details.`
+      )
+    : '#';
 
   return (
-    <div
-      className="fixed inset-0 z-[65] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
-      onClick={() => setQuickViewProduct(null)}
-    >
-      <div
-        className="bg-[#FAF7F2] rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-[#E3D9C8] grid grid-cols-1 md:grid-cols-2"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {quickViewProduct && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.22 }}
+          className="fixed inset-0 z-[65] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setQuickViewProduct(null)}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ duration: 0.26, ease: LUXURY_EASE }}
+            className="bg-[#FAF7F2] rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-[#E3D9C8] grid grid-cols-1 md:grid-cols-2"
+            onClick={(e) => e.stopPropagation()}
+          >
         <div className="aspect-square md:aspect-auto bg-[#EFE9DF]">
           <img
             src={imageUrl}
@@ -144,8 +169,10 @@ export function QuickViewModal() {
               </Link>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
+          </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

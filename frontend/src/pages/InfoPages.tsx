@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { RevealSection, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
 import {
   CheckCircle2,
   Clock,
@@ -33,7 +34,8 @@ export function AboutPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <RevealSection>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-6 space-y-5">
           <p className="text-xs uppercase tracking-[0.2em] text-[#94743D] font-semibold">
             Our Story &amp; Craft
@@ -76,8 +78,9 @@ export function AboutPage() {
           />
         </div>
       </div>
+      </RevealSection>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
           {
             title: 'Material Integrity',
@@ -92,12 +95,14 @@ export function AboutPage() {
             desc: 'Speak directly with Chinni or Sudhakar at our Sai Nagar, Morampudi showroom for fabric and finish sampling.',
           },
         ].map((card) => (
-          <div key={card.title} className="bg-white rounded-2xl border border-[#E3D9C8] p-7 space-y-2">
-            <h2 className="font-display text-2xl font-semibold text-[#1F1A17]">{card.title}</h2>
-            <p className="text-sm text-[#6E6259] leading-relaxed">{card.desc}</p>
-          </div>
+          <StaggerItem key={card.title}>
+            <div className="bg-white rounded-2xl border border-[#E3D9C8] p-7 space-y-2 h-full hover:border-[#B5945B]/60 hover:shadow-lg transition-all">
+              <h2 className="font-display text-2xl font-semibold text-[#1F1A17]">{card.title}</h2>
+              <p className="text-sm text-[#6E6259] leading-relaxed">{card.desc}</p>
+            </div>
+          </StaggerItem>
         ))}
-      </div>
+      </StaggerGrid>
 
       <div className="pt-4 border-t border-[#E8DFD1]/70 flex justify-end">
         <p className="text-xs text-[#8E8278] text-right tracking-wide">

@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Eye, MessageCircle, Star } from 'lucide-react';
+import { LUXURY_EASE } from './MotionPrimitives';
 import type { Product } from '../types';
 import {
   buildWhatsAppUrl,
@@ -30,7 +32,11 @@ export function ProductCard({ product }: ProductCardProps) {
   );
 
   return (
-    <article className="group bg-white rounded-2xl border border-[#E8DFD1] overflow-hidden hover:shadow-xl hover:border-[#B5945B]/50 transition-all duration-300 flex flex-col">
+    <motion.article
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.28, ease: LUXURY_EASE }}
+      className="group bg-white rounded-2xl border border-[#E8DFD1] overflow-hidden hover:shadow-2xl hover:border-[#B5945B]/60 transition-shadow transition-colors duration-300 flex flex-col"
+    >
       {/* Image Container */}
       <div className="relative aspect-[4/3] bg-[#EFE9DF] overflow-hidden">
         <Link to={`/product/${product.slug}`} className="block w-full h-full">
@@ -147,6 +153,6 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }

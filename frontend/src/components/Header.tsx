@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { LUXURY_EASE } from './MotionPrimitives';
 import {
   Menu,
   Moon,
@@ -27,6 +29,7 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [catDropdownOpen, setCatDropdownOpen] = useState(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -198,12 +201,21 @@ export function Header() {
       <nav className="hidden lg:block border-t border-[#EFE9DF] bg-white/75">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-11 text-sm">
           <div className="flex items-center gap-8">
-            <Link to="/" className="font-medium text-[#2C1E16] hover:text-[#94743D] transition-colors">
+            <Link
+              to="/"
+              className={`font-medium transition-colors ${
+                pathname === '/' ? 'text-[#94743D]' : 'text-[#2C1E16] hover:text-[#94743D]'
+              }`}
+            >
               Home
             </Link>
             <Link
               to="/products"
-              className="font-medium text-[#2C1E16] hover:text-[#94743D] transition-colors"
+              className={`font-medium transition-colors ${
+                pathname === '/products' || pathname === '/categories'
+                  ? 'text-[#94743D]'
+                  : 'text-[#2C1E16] hover:text-[#94743D]'
+              }`}
             >
               Products
             </Link>
@@ -216,48 +228,82 @@ export function Header() {
             >
               <button
                 type="button"
-                className="inline-flex items-center gap-1 font-medium text-[#2C1E16] hover:text-[#94743D] py-2"
+                onClick={() => setCatDropdownOpen((v) => !v)}
+                className={`inline-flex items-center gap-1 font-medium py-2 transition-colors ${
+                  pathname.startsWith('/category/')
+                    ? 'text-[#94743D]'
+                    : 'text-[#2C1E16] hover:text-[#94743D]'
+                }`}
               >
-                Categories <ChevronDown className="w-3.5 h-3.5" />
+                Categories{' '}
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    catDropdownOpen ? 'rotate-180' : ''
+                  }`}
+                />
               </button>
-              {catDropdownOpen && (
-                <div className="absolute left-0 top-full w-[580px] bg-white border border-[#E3D9C8] rounded-2xl shadow-2xl p-5 grid grid-cols-2 gap-2.5 z-50">
-                  {categories.map((cat) => (
-                    <Link
-                      key={cat.id}
-                      to={`/category/${cat.slug}`}
-                      onClick={() => setCatDropdownOpen(false)}
-                      className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#FAF7F2] transition-colors"
-                    >
-                      <img
-                        src={cat.imageUrl}
-                        alt={cat.name}
-                        className="w-10 h-10 rounded-lg object-cover bg-[#EFE9DF]"
-                      />
-                      <div>
-                        <p className="font-medium text-[#2C1E16] text-xs">{cat.name}</p>
-                        <p className="text-[11px] text-[#6E6259]">
-                          {cat._count?.products ?? 0} designs
-                        </p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              )}
+              <AnimatePresence>
+                {catDropdownOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                    transition={{ duration: 0.2, ease: LUXURY_EASE }}
+                    className="absolute left-0 top-full w-[600px] bg-white border border-[#E3D9C8] rounded-2xl shadow-2xl p-5 grid grid-cols-2 gap-2.5 z-50"
+                  >
+                    {categories.map((cat, idx) => (
+                      <Link
+                        key={cat.id}
+                        to={`/category/${cat.slug}`}
+                        onClick={() => setCatDropdownOpen(false)}
+                        className="group flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#FAF7F2] border border-transparent hover:border-[#E3D9C8] transition-all"
+                      >
+                        <img
+                          src={cat.imageUrl}
+                          alt={cat.name}
+                          className="w-11 h-11 rounded-lg object-cover bg-[#EFE9DF] group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <div className="min-w-0">
+                          <p className="font-medium text-[#2C1E16] text-xs group-hover:text-[#94743D] transition-colors truncate">
+                            <span className="text-[10px] text-[#94743D] font-semibold mr-1.5">
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                            {cat.name}
+                          </p>
+                          <p className="text-[11px] text-[#6E6259]">
+                            {cat._count?.products ?? 0} designs
+                          </p>
+                        </div>
+                      </Link>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             <Link
               to="/interior-design"
-              className="font-medium text-[#94743D] hover:text-[#2C1E16] transition-colors"
+              className={`font-medium transition-colors ${
+                pathname === '/interior-design'
+                  ? 'text-[#94743D]'
+                  : 'text-[#94743D] hover:text-[#2C1E16]'
+              }`}
             >
               Interior Design
             </Link>
-            <Link to="/about" className="font-medium text-[#2C1E16] hover:text-[#94743D] transition-colors">
+            <Link
+              to="/about"
+              className={`font-medium transition-colors ${
+                pathname === '/about' ? 'text-[#94743D]' : 'text-[#2C1E16] hover:text-[#94743D]'
+              }`}
+            >
               About Us
             </Link>
             <Link
               to="/contact"
-              className="font-medium text-[#2C1E16] hover:text-[#94743D] transition-colors"
+              className={`font-medium transition-colors ${
+                pathname === '/contact' ? 'text-[#94743D]' : 'text-[#2C1E16] hover:text-[#94743D]'
+              }`}
             >
               Contact Us
             </Link>
@@ -274,8 +320,16 @@ export function Header() {
       </nav>
 
       {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-t border-[#E3D9C8] px-4 py-4 space-y-4 max-h-[80vh] overflow-y-auto">
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25, ease: LUXURY_EASE }}
+            className="lg:hidden bg-white border-t border-[#E3D9C8] overflow-hidden"
+          >
+            <div className="px-4 py-4 space-y-4 max-h-[80vh] overflow-y-auto">
           <div className="flex items-center justify-between pb-2 border-b border-[#EFE9DF]">
             <Link
               to="/"
@@ -379,9 +433,11 @@ export function Header() {
                 </Link>
               ))}
             </div>
-          </div>
-        </div>
-      )}
+            </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

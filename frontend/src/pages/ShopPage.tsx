@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Filter, Search, SlidersHorizontal, X } from 'lucide-react';
 import { api, getApiErrorMessage } from '../lib/api';
+import { StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
 import { useStore } from '../context/StoreContext';
 import { useSEO } from '../hooks/useSEO';
 import type { Category, Product } from '../types';
@@ -370,11 +371,13 @@ export function ShopPage({ mode = 'all' }: ShopPageProps) {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+              <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                 {products.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                  <StaggerItem key={product.id}>
+                    <ProductCard product={product} />
+                  </StaggerItem>
                 ))}
-              </div>
+              </StaggerGrid>
 
               {/* Pagination */}
               {totalPages > 1 && (
