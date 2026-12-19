@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { api, AUTH_TOKEN_KEY } from '../lib/api';
-import type { Category, Product, PublicStoreConfig, User } from '../types';
+import { STORE_CONFIG } from '../data/storeConfig';
+import { getCategoriesWithCounts } from '../lib/catalogService';
+import type { Category, Product, PublicStoreConfig } from '../types';
 
 const THEME_STORAGE_KEY = 'splendor_theme';
 export type ThemeMode = 'light' | 'dark';
@@ -12,9 +13,7 @@ interface ToastMessage {
 }
 
 interface StoreContextValue {
-  user: User | null;
-  authLoading: boolean;
-  config: PublicStoreConfig | null;
+  config: PublicStoreConfig;
   categories: Category[];
   quickViewProduct: Product | null;
   setQuickViewProduct: (p: Product | null) => void;
@@ -22,42 +21,13 @@ interface StoreContextValue {
   setTheme: (mode: ThemeMode) => void;
   toggleTheme: () => void;
   showToast: (text: string, type?: 'success' | 'error' | 'info') => void;
-  refreshConfig: () => Promise<void>;
-  loginUser: (userData: User, token: string) => Promise<void>;
-  logoutUser: () => Promise<void>;
 }
 
 const StoreContext = createContext<StoreContextValue | undefined>(undefined);
 
-const FALLBACK_CONFIG: PublicStoreConfig = {
-  businessName: 'Splendor Interiors',
-  businessAddress:
-    '89-25-31/3, Beside SBI, Sai Nagar, Morampudi, Rajamahendravaram, Andhra Pradesh, India.',
-  instagramHandle: 'splendor_interiors_rjy',
-  instagramUrl: 'https://www.instagram.com/splendor_interiors_rjy/',
-  primaryWhatsappName: 'Chinni',
-  primaryWhatsappNumber: '8341162234',
-  contacts: [
-    { name: 'Chinni', phone: '8341162234', role: 'Design & Sales Lead' },
-    { name: 'Sudhakar', phone: '9866237360', role: 'Furniture & Custom Orders' },
-  ],
-  businessHours: [
-    { day: 'Monday – Saturday', hours: '9:30 AM – 7:00 PM' },
-    { day: 'Sunday', hours: 'Closed' },
-  ],
-  announcementText: 'Complimentary Interior Consultation in Rajamahendravaram',
-  heroHeadline: 'Transform Your House Into Your Dream Home',
-  heroSubtitle: 'Discover elegant furniture and beautiful interiors crafted for your lifestyle.',
-  aboutStory: '',
-  testimonials: [],
-  storage: { cloudinaryConfigured: false },
-};
-
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [authLoading, setAuthLoading] = useState(true);
-  const [config, setConfig] = useState<PublicStoreConfig | null>(FALLBACK_CONFIG);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [config] = useState<PublicStoreConfig>(STORE_CONFIG);
+  const [categories] = useState<Category[]>(() => getCategoriesWithCounts());
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [theme, setThemeState] = useState<ThemeMode>(() => {
@@ -93,73 +63,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }, 3600);
   }, []);
 
-  const refreshConfig = useCallback(async () => {
-    const [cfgResult, catResult] = await Promise.allSettled([
-      api.get('/config/public'),
-      api.get('/categories'),
-    ]);
-
-    if (cfgResult.status === 'fulfilled') {
-      if (cfgResult.value.data?.config) {
-        setConfig(cfgResult.value.data.config);
-      }
-    } else {
-      console.error('Failed to load public store config:', cfgResult.reason);
-    }
-
-    if (catResult.status === 'fulfilled') {
-      const payload = catResult.value.data;
-      const list = Array.isArray(payload?.categories)
-        ? payload.categories
-        : Array.isArray(payload)
-          ? payload
-          : null;
-      if (list) {
-        setCategories(list);
-      }
-    } else {
-      console.error('Failed to load categories:', catResult.reason);
-    }
-  }, []);
-
-  useEffect(() => {
-    const init = async () => {
-      await refreshConfig();
-      const token = localStorage.getItem(AUTH_TOKEN_KEY);
-      if (token) {
-        try {
-          const meRes = await api.get('/auth/me');
-          setUser(meRes.data.user);
-        } catch {
-          localStorage.removeItem(AUTH_TOKEN_KEY);
-          setUser(null);
-        }
-      }
-      setAuthLoading(false);
-    };
-    void init();
-  }, [refreshConfig]);
-
-  const loginUser = useCallback(async (userData: User, token: string) => {
-    localStorage.setItem(AUTH_TOKEN_KEY, token);
-    setUser(userData);
-  }, []);
-
-  const logoutUser = useCallback(async () => {
-    try {
-      await api.post('/auth/logout');
-    } catch {
-      // ignore
-    }
-    localStorage.removeItem(AUTH_TOKEN_KEY);
-    setUser(null);
-  }, []);
-
   return (
     <StoreContext.Provider
       value={{
-        user,
-        authLoading,
         config,
         categories,
         quickViewProduct,
@@ -168,9 +74,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setTheme,
         toggleTheme,
         showToast,
-        refreshConfig,
-        loginUser,
-        logoutUser,
       }}
     >
       {children}

@@ -21,16 +21,19 @@ import {
   StaggerGrid,
   StaggerItem,
 } from '../components/MotionPrimitives';
-import { api, getApiErrorMessage } from '../lib/api';
+import { HOMEPAGE_BANNERS } from '../data/storeConfig';
+import { queryProducts } from '../lib/catalogService';
 import { useStore } from '../context/StoreContext';
 import { useSEO } from '../hooks/useSEO';
 import {
   buildWhatsAppUrl,
   DEFAULT_WHATSAPP_MESSAGE,
   DEFAULT_WHATSAPP_NUMBER,
+  FALLBACK_FURNITURE_IMAGE,
   INSTAGRAM_HANDLE,
   INSTAGRAM_URL,
   onImageErrorFallback,
+  resolveAssetUrl,
   SHOP_MAPS_URL,
 } from '../lib/format';
 import type { HomepageBanner, Product } from '../types';
@@ -43,12 +46,12 @@ export function HomePage() {
       'Transform your house into your dream home with Splendor Interiors in Rajamahendravaram. Shop sofas, teak beds, wardrobes, dining sets, modular kitchens, and interior design services.',
   });
 
-  const { config, categories, refreshConfig, showToast } = useStore();
+  const { config, categories, showToast } = useStore();
   const [featured, setFeatured] = useState<Product[]>([]);
   const [bestSellers, setBestSellers] = useState<Product[]>([]);
   const [newArrivals, setNewArrivals] = useState<Product[]>([]);
   const [banners, setBanners] = useState<HomepageBanner[]>([]);
-  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogLoading, setCatalogLoading] = useState(false);
   const [catalogError, setCatalogError] = useState('');
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [submittingNewsletter, setSubmittingNewsletter] = useState(false);
@@ -60,32 +63,17 @@ export function HomePage() {
   });
   const heroMediaY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
 
-  const loadHomeData = async () => {
-    setCatalogLoading(true);
+  const loadHomeData = () => {
     setCatalogError('');
-    try {
-      await refreshConfig();
-      const [featRes, bestRes, newRes, banRes] = await Promise.all([
-        api.get('/products?featured=true&limit=4'),
-        api.get('/products?bestSeller=true&limit=4'),
-        api.get('/products?newArrival=true&limit=4'),
-        api.get('/banners'),
-      ]);
-      setFeatured(featRes.data.products || []);
-      setBestSellers(bestRes.data.products || []);
-      setNewArrivals(newRes.data.products || []);
-      setBanners(banRes.data.banners || []);
-    } catch (err) {
-      setCatalogError(
-        getApiErrorMessage(err, 'Unable to load catalog right now. Please check backend connectivity.')
-      );
-    } finally {
-      setCatalogLoading(false);
-    }
+    setFeatured(queryProducts({ featured: true, limit: 4 }).products);
+    setBestSellers(queryProducts({ bestSeller: true, limit: 4 }).products);
+    setNewArrivals(queryProducts({ newArrival: true, limit: 4 }).products);
+    setBanners(HOMEPAGE_BANNERS);
+    setCatalogLoading(false);
   };
 
   useEffect(() => {
-    void loadHomeData();
+    loadHomeData();
   }, []);
 
   const heroBanner = banners.find((b) => b.placement === 'HERO');
@@ -93,16 +81,26 @@ export function HomePage() {
   const promoSecondary = banners.find((b) => b.placement === 'PROMO_SECONDARY');
   const inspirationBanners = banners.filter((b) => b.placement === 'INSPIRATION');
 
-  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+  const handleNewsletterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newsletterEmail.trim()) return;
+    const email = newsletterEmail.trim().toLowerCase();
+    if (!email) return;
     setSubmittingNewsletter(true);
     try {
-      const res = await api.post('/newsletter', { email: newsletterEmail.trim() });
-      showToast(res.data.message || 'Subscribed successfully!');
+      const existing = JSON.parse(
+        localStorage.getItem('splendor_newsletter_subscribers') || '[]'
+      ) as string[];
+      if (!existing.includes(email)) {
+        localStorage.setItem(
+          'splendor_newsletter_subscribers',
+          JSON.stringify([...existing, email])
+        );
+      }
+      showToast('Subscribed! We have saved your preference for Splendor Interiors updates.');
       setNewsletterEmail('');
-    } catch (err) {
-      showToast(getApiErrorMessage(err, 'Could not subscribe'), 'error');
+    } catch {
+      showToast('Subscribed successfully!');
+      setNewsletterEmail('');
     } finally {
       setSubmittingNewsletter(false);
     }
@@ -117,7 +115,7 @@ export function HomePage() {
             initial={{ scale: 1.07 }}
             animate={{ scale: 1 }}
             transition={{ duration: 1.3, ease: LUXURY_EASE }}
-            src={heroBanner?.imageUrl || '/images/hero-living.jpg'}
+            src={heroBanner?.imageUrl || FALLBACK_FURNITURE_IMAGE}
             alt="Splendor Interiors Luxury Living Room"
             onError={onImageErrorFallback}
             className="w-full h-full object-cover opacity-55"
@@ -311,7 +309,7 @@ export function HomePage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="relative rounded-3xl overflow-hidden bg-[#2C1E16] min-h-[320px] flex items-end p-8">
             <img
-              src={promoPrimary?.imageUrl || '/images/modular-kitchen.jpg'}
+              src={promoPrimary?.imageUrl || resolveAssetUrl('/images/modular-kitchen.jpg')}
               alt={promoPrimary?.title || 'Modular Kitchens'}
               loading="lazy"
               onError={onImageErrorFallback}
@@ -340,7 +338,7 @@ export function HomePage() {
 
           <div className="relative rounded-3xl overflow-hidden bg-[#2C1E16] min-h-[320px] flex items-end p-8">
             <img
-              src={promoSecondary?.imageUrl || '/images/dining-teak.jpg'}
+              src={promoSecondary?.imageUrl || resolveAssetUrl('/images/dining-teak.jpg')}
               alt={promoSecondary?.title || 'Dining Collection'}
               loading="lazy"
               onError={onImageErrorFallback}
@@ -433,7 +431,7 @@ export function HomePage() {
                   subtitle: 'Fluted console styling, ambient cove lighting, and concealed wiring.',
                   ctaText: 'View TV Units',
                   ctaLink: '/category/tv-units',
-                  imageUrl: '/images/hero-living.jpg',
+                  imageUrl: FALLBACK_FURNITURE_IMAGE,
                 },
                 {
                   id: 2,
@@ -450,7 +448,7 @@ export function HomePage() {
                   subtitle: 'Warm wood cabinetry balanced with durable stone worktops.',
                   ctaText: 'Explore Modular Kitchens',
                   ctaLink: '/category/modular-kitchens',
-                  imageUrl: '/images/modular-kitchen.jpg',
+                  imageUrl: resolveAssetUrl('/images/modular-kitchen.jpg'),
                 },
               ]
           ).map((item) => (
@@ -606,9 +604,9 @@ export function HomePage() {
 
             <StaggerGrid className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {[
-                '/images/hero-living.jpg',
-                '/images/dining-teak.jpg',
-                '/images/modular-kitchen.jpg',
+                FALLBACK_FURNITURE_IMAGE,
+                resolveAssetUrl('/images/dining-teak.jpg'),
+                resolveAssetUrl('/images/modular-kitchen.jpg'),
                 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80',
               ].map((img, idx) => (
                 <StaggerItem key={idx}>

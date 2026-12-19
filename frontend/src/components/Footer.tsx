@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Instagram, MapPin, Phone, ShieldCheck, ArrowUpRight, Navigation } from 'lucide-react';
+import { Instagram, MapPin, Phone, ArrowUpRight, Navigation } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import {
   INSTAGRAM_HANDLE,
@@ -145,14 +145,6 @@ export function Footer() {
             <li>
               <Link to="/terms" className="hover:text-[#B5945B] transition-colors">
                 Terms &amp; Conditions
-              </Link>
-            </li>
-            <li className="pt-2 border-t border-[#3D2B20]">
-              <Link
-                to="/admin/login"
-                className="inline-flex items-center gap-1.5 text-xs text-[#B5945B] hover:text-white"
-              >
-                <ShieldCheck className="w-3.5 h-3.5" /> Store Admin Portal
               </Link>
             </li>
           </ul>

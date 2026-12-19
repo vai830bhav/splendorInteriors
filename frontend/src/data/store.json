@@ -1,0 +1,124 @@
+{
+  "store": {
+    "businessName": "Splendor Interiors",
+    "businessAddress": "89-25-31/3, Beside SBI, Sai Nagar, Morampudi, Rajamahendravaram, Andhra Pradesh, India.",
+    "instagramHandle": "splendor_interiors_rjy",
+    "instagramUrl": "https://www.instagram.com/splendor_interiors_rjy/",
+    "primaryWhatsappName": "Chinni",
+    "primaryWhatsappNumber": "8341162234",
+    "contacts": [
+      {
+        "name": "Chinni",
+        "phone": "8341162234",
+        "role": "Design & Sales Lead"
+      },
+      {
+        "name": "Sudhakar",
+        "phone": "9866237360",
+        "role": "Furniture & Custom Orders"
+      }
+    ],
+    "businessHours": [
+      {
+        "day": "Monday – Saturday",
+        "hours": "9:30 AM – 7:00 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "Closed"
+      }
+    ],
+    "announcementText": "Complimentary Interior Consultation in Rajamahendravaram",
+    "heroHeadline": "Transform Your House Into Your Dream Home",
+    "heroSubtitle": "Discover elegant furniture and beautiful interiors crafted for your lifestyle.",
+    "aboutStory": "Founded in Rajamahendravaram, Splendor Interiors brings together heirloom-grade teak and engineered craftsmanship, bespoke upholstery, and turnkey residential and commercial interior design. From statement living room sofas to complete modular kitchens and wardrobes, every detail is tailored to Indian homes.",
+    "testimonials": [
+      {
+        "name": "Raghavendra Rao",
+        "location": "Morampudi, Rajamahendravaram",
+        "project": "3BHK Living & Modular Kitchen (Sample Client Showcase)",
+        "quote": "Splendor Interiors helped us select a custom teak sofa set and completed our modular kitchen on schedule with clean finishing."
+      },
+      {
+        "name": "Lakshmi Narayana",
+        "location": "Danavaipeta, Rajamahendravaram",
+        "project": "Master Bedroom & Wardrobes (Sample Client Showcase)",
+        "quote": "From measurements at our home to installation, Chinni and the team guided us on wood finishes and fabric shades effortlessly."
+      },
+      {
+        "name": "Srinivas & Deepika",
+        "location": "Kakinada, Andhra Pradesh",
+        "project": "Dining & Lighting Package (Sample Client Showcase)",
+        "quote": "The six-seater marble-top dining set looks timeless in our home, and the delivery team handled placement with great care."
+      }
+    ]
+  },
+  "banners": [
+    {
+      "id": "banner-hero",
+      "title": "Transform Your House Into Your Dream Home",
+      "subtitle": "Discover elegant furniture and beautiful interiors crafted for your lifestyle.",
+      "ctaText": "Explore Collection",
+      "ctaLink": "/products",
+      "imageUrl": "/images/hero-living.jpg",
+      "placement": "HERO",
+      "sortOrder": 1,
+      "isActive": true
+    },
+    {
+      "id": "banner-promo-1",
+      "title": "Bespoke Modular Kitchens & Wardrobes",
+      "subtitle": "Custom 3D planning, marine-grade plywood, and installation across Rajamahendravaram.",
+      "ctaText": "Book Consultation",
+      "ctaLink": "/interior-design",
+      "imageUrl": "/images/modular-kitchen.jpg",
+      "placement": "PROMO_PRIMARY",
+      "sortOrder": 1,
+      "isActive": true
+    },
+    {
+      "id": "banner-promo-2",
+      "title": "Custom Wardrobes, TV Units & Crockery Showcases",
+      "subtitle": "Visit our Morampudi showroom or enquire directly on WhatsApp (8341162234).",
+      "ctaText": "Explore Wardrobes",
+      "ctaLink": "/category/wardrobes",
+      "imageUrl": "/images/dining-teak.jpg",
+      "placement": "PROMO_SECONDARY",
+      "sortOrder": 1,
+      "isActive": true
+    },
+    {
+      "id": "banner-insp-1",
+      "title": "Signature Modular Kitchen Craftsmanship",
+      "subtitle": "Marine-grade cabinetry balanced with quartz counters and soft-close storage.",
+      "ctaText": "View Modular Kitchens",
+      "ctaLink": "/category/modular-kitchens",
+      "imageUrl": "/images/modular-kitchen.jpg",
+      "placement": "INSPIRATION",
+      "sortOrder": 1,
+      "isActive": true
+    },
+    {
+      "id": "banner-insp-2",
+      "title": "Serene Wardrobes & Dressing Sanctuaries",
+      "subtitle": "Tailored bedroom storage, backlit mirrors, and warm timber veneers.",
+      "ctaText": "View Dressing Units",
+      "ctaLink": "/category/dressing-units",
+      "imageUrl": "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1000&q=80",
+      "placement": "INSPIRATION",
+      "sortOrder": 2,
+      "isActive": true
+    },
+    {
+      "id": "banner-insp-3",
+      "title": "Architectural Living TV & Crockery Units",
+      "subtitle": "Fluted console styling, warm ambient lighting, and dining cabinetry.",
+      "ctaText": "Explore TV Units",
+      "ctaLink": "/category/tv-units",
+      "imageUrl": "/images/hero-living.jpg",
+      "placement": "INSPIRATION",
+      "sortOrder": 3,
+      "isActive": true
+    }
+  ]
+}

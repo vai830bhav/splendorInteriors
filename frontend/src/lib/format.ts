@@ -8,7 +8,16 @@ export function formatINR(value: number | string | null | undefined): string {
   }).format(num);
 }
 
-export const UPDATED_LOGO_URL = '/images/Logo.jpeg';
+export function resolveAssetUrl(url: string | null | undefined): string {
+  if (!url) return '';
+  if (/^(https?:|data:|blob:)/i.test(url)) return url;
+  const base = import.meta.env.BASE_URL || '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  if (url.startsWith(normalizedBase)) return url;
+  return `${normalizedBase}${url.replace(/^\/+/, '')}`;
+}
+
+export const UPDATED_LOGO_URL = resolveAssetUrl('/images/Logo.jpeg');
 
 export const INSTAGRAM_HANDLE = 'splendor_interiors_rjy';
 
@@ -39,7 +48,7 @@ export function buildWhatsAppUrl(
   return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
 }
 
-export const FALLBACK_FURNITURE_IMAGE = '/images/hero-living.jpg';
+export const FALLBACK_FURNITURE_IMAGE = resolveAssetUrl('/images/hero-living.jpg');
 
 export function onImageErrorFallback(e: React.SyntheticEvent<HTMLImageElement>) {
   const img = e.currentTarget;

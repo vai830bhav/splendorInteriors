@@ -1,26 +1,3 @@
-export type UserRole = 'CUSTOMER' | 'ADMIN' | 'SUPER_ADMIN';
-
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  phone: string | null;
-  role: UserRole;
-  addresses?: Address[];
-}
-
-export interface Address {
-  id: string;
-  fullName: string;
-  phone: string;
-  line1: string;
-  line2?: string | null;
-  city: string;
-  state: string;
-  pinCode: string;
-  isDefault: boolean;
-}
-
 export interface Category {
   id: string;
   name: string;
@@ -88,6 +65,7 @@ export interface Product {
   isNewArrival: boolean;
   isDemo: boolean;
   isActive: boolean;
+  popularityScore?: number;
   ratingAvg: number | string;
   reviewCount: number;
   stock: number;
@@ -96,23 +74,6 @@ export interface Product {
   images: ProductImage[];
   variants: ProductVariant[];
   reviews?: Review[];
-}
-
-export interface CustomerInquiry {
-  id: string;
-  name: string;
-  phone: string;
-  email: string | null;
-  subject: string;
-  message: string;
-  inquiryType: 'GENERAL' | 'CUSTOM_ORDER' | 'INTERIOR_DESIGN' | 'PRODUCT';
-  productId: string | null;
-  productName: string | null;
-  product?: { id: string; name: string; slug: string } | null;
-  status: 'New' | 'Contacted' | 'Converted' | 'Closed';
-  adminNotes: string | null;
-  createdAt: string;
-  updatedAt?: string;
 }
 
 export interface HomepageBanner {
@@ -147,7 +108,4 @@ export interface PublicStoreConfig {
   heroSubtitle: string;
   aboutStory: string;
   testimonials: Array<{ name: string; location: string; project: string; quote: string }>;
-  storage: {
-    cloudinaryConfigured: boolean;
-  };
 }

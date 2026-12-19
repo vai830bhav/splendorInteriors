@@ -7,7 +7,6 @@ import {
   Moon,
   Search,
   Sun,
-  User,
   X,
   ChevronDown,
   Phone,
@@ -24,7 +23,7 @@ import {
 } from '../lib/format';
 
 export function Header() {
-  const { config, categories, user, logoutUser, theme, toggleTheme } = useStore();
+  const { config, categories, theme, toggleTheme } = useStore();
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [catDropdownOpen, setCatDropdownOpen] = useState(false);
@@ -127,49 +126,6 @@ export function Header() {
 
         {/* Action Links (No Cart) */}
         <div className="flex items-center gap-1.5 sm:gap-3">
-          {user ? (
-            <div className="relative group">
-              <Link
-                to={user.role === 'ADMIN' || user.role === 'SUPER_ADMIN' ? '/admin/dashboard' : '/account'}
-                className="flex items-center gap-1.5 px-2.5 py-2 rounded-full hover:bg-[#EFE9DF] text-sm font-medium text-[#2C1E16]"
-              >
-                <User className="w-5 h-5" />
-                <span className="hidden xl:inline max-w-[100px] truncate">{user.name.split(' ')[0]}</span>
-              </Link>
-              <div className="hidden group-hover:block absolute right-0 top-full pt-1 w-48 z-50">
-                <div className="bg-white rounded-xl shadow-xl border border-[#E3D9C8] py-2 text-sm">
-                  <Link to="/account" className="block px-4 py-2 hover:bg-[#FAF7F2] text-[#2C1E16]">
-                    My Account
-                  </Link>
-                  {(user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') && (
-                    <Link
-                      to="/admin/dashboard"
-                      className="block px-4 py-2 hover:bg-[#FAF7F2] text-[#94743D] font-semibold"
-                    >
-                      Admin Dashboard
-                    </Link>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => void logoutUser()}
-                    className="w-full text-left px-4 py-2 hover:bg-[#FAF7F2] text-red-700 border-t border-[#EFE9DF] mt-1 pt-2"
-                  >
-                    Sign Out
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <Link
-              to="/login"
-              className="flex items-center gap-1.5 px-2.5 py-2 rounded-full hover:bg-[#EFE9DF] text-sm font-medium text-[#2C1E16]"
-              aria-label="Account"
-            >
-              <User className="w-5 h-5" />
-              <span className="hidden xl:inline">Sign In</span>
-            </Link>
-          )}
-
           <button
             type="button"
             onClick={toggleTheme}
@@ -408,13 +364,13 @@ export function Header() {
             >
               Contact Us
             </Link>
-            <Link
-              to={user ? (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN' ? '/admin/dashboard' : '/account') : '/login'}
+            <a
+              href={`tel:+91${config?.primaryWhatsappNumber || DEFAULT_WHATSAPP_NUMBER}`}
               onClick={() => setMobileMenuOpen(false)}
               className="px-3 py-2 rounded-lg bg-[#EFE9DF] font-semibold text-[#2C1E16]"
             >
-              {user ? 'My Account' : 'Sign In / Google'}
-            </Link>
+              Call Showroom
+            </a>
           </div>
 
           <div>

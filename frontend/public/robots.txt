@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vai830bhav.github.io/splender/sitemap.xml

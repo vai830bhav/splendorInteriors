@@ -7,8 +7,10 @@ import { useStore } from '../context/StoreContext';
 import {
   buildWhatsAppUrl,
   DEFAULT_WHATSAPP_NUMBER,
+  FALLBACK_FURNITURE_IMAGE,
   formatINR,
   onImageErrorFallback,
+  resolveAssetUrl,
 } from '../lib/format';
 
 export function QuickViewModal() {
@@ -39,7 +41,9 @@ export function QuickViewModal() {
     ? Number(activeVariant ? activeVariant.price : quickViewProduct.basePrice)
     : 0;
   const imageUrl =
-    activeVariant?.imageUrl || quickViewProduct?.images[0]?.url || '/images/hero-living.jpg';
+    resolveAssetUrl(activeVariant?.imageUrl) ||
+    quickViewProduct?.images[0]?.url ||
+    FALLBACK_FURNITURE_IMAGE;
   const primaryPhone = config?.primaryWhatsappNumber || DEFAULT_WHATSAPP_NUMBER;
 
   const whatsappUrl = quickViewProduct

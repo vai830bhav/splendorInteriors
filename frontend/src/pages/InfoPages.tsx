@@ -10,16 +10,17 @@ import {
   Phone,
   Send,
 } from 'lucide-react';
-import { api, getApiErrorMessage } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import { useSEO } from '../hooks/useSEO';
 import {
   buildWhatsAppUrl,
   DEFAULT_WHATSAPP_MESSAGE,
   DEFAULT_WHATSAPP_NUMBER,
+  FALLBACK_FURNITURE_IMAGE,
   INSTAGRAM_HANDLE,
   INSTAGRAM_URL,
   onImageErrorFallback,
+  resolveAssetUrl,
   SHOP_MAPS_EMBED_URL,
   SHOP_MAPS_URL,
 } from '../lib/format';
@@ -65,13 +66,13 @@ export function AboutPage() {
 
         <div className="lg:col-span-6 grid grid-cols-2 gap-4">
           <img
-            src="/images/hero-living.jpg"
+            src={FALLBACK_FURNITURE_IMAGE}
             alt="Splendor Interiors Living Room"
             onError={onImageErrorFallback}
             className="rounded-3xl aspect-[3/4] object-cover shadow-md"
           />
           <img
-            src="/images/modular-kitchen.jpg"
+            src={resolveAssetUrl('/images/modular-kitchen.jpg')}
             alt="Splendor Interiors Modular Kitchen"
             onError={onImageErrorFallback}
             className="rounded-3xl aspect-[3/4] object-cover shadow-md mt-8"
@@ -137,18 +138,22 @@ export function ContactPage() {
   });
   const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    try {
-      const res = await api.post('/inquiries', form);
-      showToast(res.data.message || 'Inquiry submitted!');
-      setForm({ name: '', phone: '', email: '', subject: '', message: '', inquiryType: 'GENERAL' });
-    } catch (err) {
-      showToast(getApiErrorMessage(err, 'Could not submit inquiry'), 'error');
-    } finally {
-      setSubmitting(false);
-    }
+    const primaryPhone = config?.primaryWhatsappNumber || DEFAULT_WHATSAPP_NUMBER;
+    const lines = [
+      `Hello Splendor Interiors,`,
+      `Showroom Inquiry (${form.inquiryType}): ${form.subject}`,
+      `Name: ${form.name}`,
+      `Phone: ${form.phone}`,
+      form.email ? `Email: ${form.email}` : '',
+      `Message: ${form.message}`,
+    ].filter(Boolean);
+    window.open(buildWhatsAppUrl(primaryPhone, lines.join('\n')), '_blank', 'noopener,noreferrer');
+    showToast('Opening WhatsApp with your showroom inquiry!');
+    setForm({ name: '', phone: '', email: '', subject: '', message: '', inquiryType: 'GENERAL' });
+    setSubmitting(false);
   };
 
   return (
@@ -374,24 +379,21 @@ export function InteriorDesignPage() {
   const [form, setForm] = useState({ name: '', phone: '', city: 'Rajamahendravaram', scope: '3BHK Full Home', notes: '' });
   const [submitting, setSubmitting] = useState(false);
 
-  const handleBookConsultation = async (e: React.FormEvent) => {
+  const handleBookConsultation = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    try {
-      await api.post('/inquiries', {
-        name: form.name,
-        phone: form.phone,
-        subject: `Interior Design Consultation: ${form.scope} (${form.city})`,
-        message: form.notes || `Requesting site visit and interior quote for ${form.scope} in ${form.city}.`,
-        inquiryType: 'INTERIOR_DESIGN',
-      });
-      showToast('Consultation request received! Our design lead will call you shortly.');
-      setForm({ name: '', phone: '', city: 'Rajamahendravaram', scope: '3BHK Full Home', notes: '' });
-    } catch (err) {
-      showToast(getApiErrorMessage(err), 'error');
-    } finally {
-      setSubmitting(false);
-    }
+    const primaryPhone = config?.primaryWhatsappNumber || DEFAULT_WHATSAPP_NUMBER;
+    const lines = [
+      `Hello Splendor Interiors,`,
+      `Interior Design Consultation: ${form.scope} (${form.city})`,
+      `Name: ${form.name}`,
+      `Phone: ${form.phone}`,
+      `Notes: ${form.notes || `Requesting site visit and interior quote for ${form.scope} in ${form.city}.`}`,
+    ];
+    window.open(buildWhatsAppUrl(primaryPhone, lines.join('\n')), '_blank', 'noopener,noreferrer');
+    showToast('Opening WhatsApp to book your interior consultation!');
+    setForm({ name: '', phone: '', city: 'Rajamahendravaram', scope: '3BHK Full Home', notes: '' });
+    setSubmitting(false);
   };
 
   return (
@@ -423,7 +425,7 @@ export function InteriorDesignPage() {
         </div>
         <div className="lg:col-span-6 min-h-[300px]">
           <img
-            src="/images/modular-kitchen.jpg"
+            src={resolveAssetUrl('/images/modular-kitchen.jpg')}
             alt="Bespoke Interior Design"
             onError={onImageErrorFallback}
             className="w-full h-full object-cover"

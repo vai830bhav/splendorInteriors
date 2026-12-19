@@ -1,63 +1,58 @@
-# Splendor Interiors — Furniture & Interior Design Catalogue & Enquiry Platform
+# Splendor Interiors – Static React Website
 
-Complete full-stack furniture catalogue, interior design showcase, and customer enquiry portal for **Splendor Interiors**, located in Morampudi, Rajamahendravaram, Andhra Pradesh, India.
+**Splendor Interiors — For Beautiful Living Ideas**  
+89-25-31/3, Beside SBI, Sai Nagar, Morampudi, Rajamahendravaram, Andhra Pradesh, India.
 
-## Business Details
-- **Brand:** Splendor Interiors
-- **Showroom Address:** 89-25-31/3, Beside SBI, Sai Nagar, Morampudi, Rajamahendravaram, Andhra Pradesh, India.
-- **Contacts:** Chinni (`8341162234`) · Sudhakar (`9866237360`) · Manohar (`9491115400`)
-- **Instagram:** [@splendor_interior_rjy](https://www.instagram.com/splendor_interior_rjy/)
-- **Currency:** Indian Rupee (`₹`)
+A fully static, responsive React + Vite + TypeScript furniture catalogue and interior design showcase built for **AWS S3 + CloudFront** deployment with zero backend or database dependencies.
 
-## Tech Stack
-- **Frontend:** React 19, Vite, TypeScript, Tailwind CSS v4, React Router v7, Axios, Lucide React
-- **Backend:** Node.js, Express.js, TypeScript, Zod, Helmet, CORS, Express Rate Limit, Multer, JWT, bcryptjs
-- **Database:** MongoDB + Mongoose ODM (supports local MongoDB and MongoDB Atlas)
-- **Integrations:** Cloudinary (with local `/uploads` fallback), WhatsApp click-to-chat, direct Phone & Product Enquiry system
+## Features
+
+- **8 Curated Categories:** Modular Kitchens, Wardrobes, TV Units, Pooja Units, Dressing Units, Shoe Racks, Crockery Units, and Commercial Spaces.
+- **23 Furniture & Interior Catalogue Items:** Full image galleries with zoom, INR pricing, material/dimension specs, customizable variants, and client-side search, category filtering, price filters, sorting, and pagination (`frontend/src/data/products.json`).
+- **WhatsApp-First Enquiry Flows:** Product detail enquiry form, Quick View inquiry CTA, Contact Us showroom inquiry form, and Interior Design consultation booking all generate structured pre-filled WhatsApp messages for `918341162234` (Chinni).
+- **Showroom & Brand Details:** Business contacts (Chinni: `8341162234`, Sudhakar: `9866237360`), office hours (`Monday – Saturday: 9:30 AM – 7:00 PM`, `Sunday: Closed`), Instagram (`@splendor_interiors_rjy`), Google Maps directions & embed, Light/Dark theme switcher, and Framer Motion animations (`prefers-reduced-motion` aware).
+- **Client-Side Persistence:** Theme preference, PIN delivery zone estimation, newsletter signup confirmation, and product reviews operate completely client-side (`localStorage` + static logic).
 
 ## Project Structure
+
 ```text
-├── backend/
-│   ├── Dockerfile                 # Multi-stage production backend image
-│   └── src/
-│       ├── config/                # env.ts & MongoDB database.ts connection manager
-│       ├── models/                # Mongoose models (User, Address, Category, Product, Wishlist, HomepageBanner, StoreSetting, CustomerInquiry, Review, Coupon, NewsletterSubscriber)
-│       ├── middleware/            # auth, admin RBAC, rate limiting, error handling
-│       ├── routes/                # auth, catalog, wishlist, inquiries, admin, seo
-│       ├── services/              # settings, storage (Cloudinary/local)
-│       ├── utils/                 # PIN code delivery estimator, slugify, errors
-│       └── seed.ts                # Idempotent MongoDB seed
-├── frontend/
-│   ├── Dockerfile                 # Multi-stage React + Vite -> Nginx image
-│   ├── nginx.conf                 # SPA routing & /api reverse proxy
-│   └── src/
-│       ├── components/            # Header, Footer, ProductCard, QuickViewModal, WhatsAppFloatButton
-│       ├── context/               # StoreContext (Auth, Wishlist, Config, QuickView)
-│       └── pages/                 # Public Catalogue (/) & Admin Management Portal (/admin/*)
-└── docker-compose.yml             # MongoDB + Backend + Frontend services
+frontend/
+  public/
+    images/          # Official logo (Logo.jpeg) and local interior images
+    robots.txt       # Search crawler rules
+    sitemap.xml      # Static route sitemap
+  src/
+    components/      # Header, Footer, Layout, ProductCard, QuickViewModal, MotionPrimitives, WhatsAppFloatButton
+    context/         # StoreContext (static config, categories, theme, toasts)
+    data/            # categories.json, products.json, store.json (editable static data) + typed helpers
+    hooks/           # useSEO.ts
+    lib/             # catalogService.ts (search/filter/sort/reviews/PIN check), format.ts
+    pages/           # HomePage, ShopPage, ProductDetailsPage, InfoPages (About, Contact, Interior Design, FAQ, Policies, 404)
+    types/           # TypeScript interfaces
 ```
 
-## Local Development Setup
+## Updating Products, Categories, or Business Details
 
-### 1. Start MongoDB
-```powershell
-net start MongoDB
-# or with Docker:
-docker compose up -d mongodb
+1. Edit `frontend/src/data/products.json` to add, update, or reorder products (add images inside `frontend/public/images/`).
+2. Edit `frontend/src/data/categories.json` to update categories and category images.
+3. Edit `frontend/src/data/store.json` to update announcement text, banners, showroom contacts, hours, or testimonials.
+4. Rebuild (`npm --prefix frontend run build`) and sync `frontend/dist/` to S3 + invalidate CloudFront.
+
+## Local Development
+
+```bash
+npm --prefix frontend install
+npm --prefix frontend run dev
 ```
 
-### 2. Install Dependencies & Seed
-```powershell
-npm.cmd --prefix backend install
-npm.cmd --prefix frontend install
-npm.cmd --prefix backend run seed
+Visit `http://localhost:5173`.
+
+## Production Build
+
+```bash
+npm --prefix frontend run build
 ```
 
-### 3. Run Development Servers
-```powershell
-npm.cmd run dev:backend
-npm.cmd run dev:frontend
-```
-- **Catalogue Website:** `http://localhost:5173/`
-- **Admin Login:** `http://localhost:5173/admin/login`
-- **Admin Dashboard:** `http://localhost:5173/admin/dashboard`
+The production static bundle is generated in `frontend/dist/`.
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for complete AWS S3 + CloudFront deployment instructions.

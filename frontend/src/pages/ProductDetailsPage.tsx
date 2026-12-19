@@ -14,14 +14,20 @@ import {
   Truck,
   ZoomIn,
 } from 'lucide-react';
-import { api, getApiErrorMessage } from '../lib/api';
+import {
+  checkPinCodeServiceability,
+  getProductDetailsBySlug,
+  saveLocalReview,
+} from '../lib/catalogService';
 import { useStore } from '../context/StoreContext';
 import { useSEO } from '../hooks/useSEO';
 import {
   buildWhatsAppUrl,
   DEFAULT_WHATSAPP_NUMBER,
+  FALLBACK_FURNITURE_IMAGE,
   formatINR,
   onImageErrorFallback,
+  resolveAssetUrl,
 } from '../lib/format';
 import type { Product } from '../types';
 import { ProductCard } from '../components/ProductCard';
@@ -36,7 +42,7 @@ interface PinCheckState {
 
 export function ProductDetailsPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { config, user, showToast } = useStore();
+  const { config, showToast } = useStore();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [related, setRelated] = useState<Product[]>([]);
@@ -49,12 +55,13 @@ export function ProductDetailsPage() {
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
 
   // Product Enquiry Form State
-  const [enqName, setEnqName] = useState(user?.name || '');
-  const [enqPhone, setEnqPhone] = useState(user?.phone || '');
-  const [enqEmail, setEnqEmail] = useState(user?.email || '');
+  const [enqName, setEnqName] = useState('');
+  const [enqPhone, setEnqPhone] = useState('');
+  const [enqEmail, setEnqEmail] = useState('');
   const [enqMessage, setEnqMessage] = useState('');
   const [submittingEnquiry, setSubmittingEnquiry] = useState(false);
   const [enquirySubmitted, setEnquirySubmitted] = useState(false);
+  const [lastWhatsappUrl, setLastWhatsappUrl] = useState('');
 
   // PIN Delivery Estimator
   const [pinCode, setPinCode] = useState('');
@@ -62,7 +69,7 @@ export function ProductDetailsPage() {
   const [checkingPin, setCheckingPin] = useState(false);
 
   // Review form state
-  const [reviewName, setReviewName] = useState(user?.name || '');
+  const [reviewName, setReviewName] = useState('');
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewTitle, setReviewTitle] = useState('');
   const [reviewComment, setReviewComment] = useState('');
@@ -74,35 +81,25 @@ export function ProductDetailsPage() {
   });
 
   useEffect(() => {
-    if (user?.name && !reviewName) setReviewName(user.name);
-    if (user?.name && !enqName) setEnqName(user.name);
-    if (user?.phone && !enqPhone) setEnqPhone(user.phone);
-    if (user?.email && !enqEmail) setEnqEmail(user.email);
-  }, [user, reviewName, enqName, enqPhone, enqEmail]);
-
-  useEffect(() => {
-    const loadProduct = async () => {
-      if (!slug) return;
-      setLoading(true);
-      setEnquirySubmitted(false);
-      try {
-        const res = await api.get(`/products/${slug}`);
-        const p: Product = res.data.product;
-        setProduct(p);
-        setRelated(res.data.relatedProducts || []);
-        setFbt(res.data.frequentlyBoughtTogether || []);
-        setSelectedVariantId(p.variants.length > 0 ? p.variants[0].id : null);
-        setActiveImage(0);
-        setEnqMessage(
-          `I am interested in purchasing "${p.name}". Please share availability, customization options, and showroom details.`
-        );
-      } catch {
-        setProduct(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-    void loadProduct();
+    if (!slug) return;
+    setLoading(true);
+    setEnquirySubmitted(false);
+    setLastWhatsappUrl('');
+    const result = getProductDetailsBySlug(slug);
+    if (result) {
+      const p = result.product;
+      setProduct(p);
+      setRelated(result.relatedProducts);
+      setFbt(result.frequentlyBoughtTogether);
+      setSelectedVariantId(p.variants.length > 0 ? p.variants[0].id : null);
+      setActiveImage(0);
+      setEnqMessage(
+        `I am interested in purchasing "${p.name}". Please share availability, customization options, and showroom details.`
+      );
+    } else {
+      setProduct(null);
+    }
+    setLoading(false);
   }, [slug]);
 
   if (loading) {
@@ -144,82 +141,68 @@ export function ProductDetailsPage() {
       : [
           {
             id: 'fallback',
-            url: '/images/hero-living.jpg',
+            url: FALLBACK_FURNITURE_IMAGE,
             altText: product.name,
             sortOrder: 0,
             isPrimary: true,
           },
         ];
-  const currentImgUrl = activeVariant?.imageUrl || gallery[activeImage]?.url || gallery[0].url;
+  const currentImgUrl =
+    resolveAssetUrl(activeVariant?.imageUrl) || gallery[activeImage]?.url || gallery[0].url;
   const primaryPhone = config?.primaryWhatsappNumber || DEFAULT_WHATSAPP_NUMBER;
 
   const autoFilledProductLabel = activeVariant
     ? `${product.name} (${activeVariant.colorName} · ${activeVariant.size})`
     : product.name;
 
-  const handlePinCheck = async (e: React.FormEvent) => {
+  const handlePinCheck = (e: React.FormEvent) => {
     e.preventDefault();
     setCheckingPin(true);
-    try {
-      const res = await api.get(`/delivery-check?pinCode=${encodeURIComponent(pinCode)}`);
-      setPinResult(res.data.result);
-    } catch {
-      setPinResult(null);
-    } finally {
-      setCheckingPin(false);
-    }
+    setPinResult(checkPinCodeServiceability(pinCode));
+    setCheckingPin(false);
   };
 
-  const handleProductEnquiry = async (e: React.FormEvent) => {
+  const handleProductEnquiry = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmittingEnquiry(true);
-    try {
-      await api.post('/inquiries', {
-        name: enqName,
-        phone: enqPhone,
-        email: enqEmail || undefined,
-        subject: `Product Enquiry: ${autoFilledProductLabel}`,
-        message: enqMessage,
-        inquiryType: 'PRODUCT',
-        productId: product.id,
-        productName: autoFilledProductLabel,
-      });
-      setEnquirySubmitted(true);
-      showToast('Enquiry submitted! Our team will contact you shortly.');
-    } catch (err) {
-      showToast(getApiErrorMessage(err, 'Could not submit enquiry'), 'error');
-    } finally {
-      setSubmittingEnquiry(false);
-    }
+    const lines = [
+      `Hello Splendor Interiors,`,
+      `Product Enquiry: ${autoFilledProductLabel} (SKU: ${activeVariant?.sku || product.sku}, Listed Price: ${formatINR(price)})`,
+      `Name: ${enqName.trim()}`,
+      `Phone: ${enqPhone.trim()}`,
+      enqEmail.trim() ? `Email: ${enqEmail.trim()}` : '',
+      `Message: ${enqMessage.trim()}`,
+    ].filter(Boolean);
+    const url = buildWhatsAppUrl(primaryPhone, lines.join('\n'));
+    setLastWhatsappUrl(url);
+    window.open(url, '_blank', 'noopener,noreferrer');
+    setEnquirySubmitted(true);
+    setSubmittingEnquiry(false);
+    showToast('Opening WhatsApp with your product enquiry!');
   };
 
-  const handleSubmitReview = async (e: React.FormEvent) => {
+  const handleSubmitReview = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmittingReview(true);
-    try {
-      const res = await api.post(`/products/${product.id}/reviews`, {
-        authorName: reviewName,
-        rating: reviewRating,
-        title: reviewTitle || undefined,
-        comment: reviewComment,
-      });
-      setProduct((prev) =>
-        prev
-          ? {
-              ...prev,
-              reviews: [res.data.review, ...(prev.reviews || [])],
-              reviewCount: prev.reviewCount + 1,
-            }
-          : prev
-      );
-      setReviewTitle('');
-      setReviewComment('');
-      showToast('Thank you! Your review has been published.');
-    } catch (err) {
-      showToast(getApiErrorMessage(err, 'Could not submit review'), 'error');
-    } finally {
-      setSubmittingReview(false);
-    }
+    const createdReview = saveLocalReview(product.id, {
+      authorName: reviewName,
+      rating: reviewRating,
+      title: reviewTitle || undefined,
+      comment: reviewComment,
+    });
+    setProduct((prev) =>
+      prev
+        ? {
+            ...prev,
+            reviews: [createdReview, ...(prev.reviews || [])],
+            reviewCount: prev.reviewCount + 1,
+          }
+        : prev
+    );
+    setReviewTitle('');
+    setReviewComment('');
+    setSubmittingReview(false);
+    showToast('Thank you! Your review has been published.');
   };
 
   const whatsappInquiryUrl = buildWhatsAppUrl(
@@ -565,19 +548,32 @@ export function ProductDetailsPage() {
           {enquirySubmitted ? (
             <div className="p-8 rounded-2xl bg-[#F4FAF6] border border-[#BBE0C8] text-[#1D5B37] space-y-3">
               <div className="flex items-center gap-2 font-display text-2xl font-semibold">
-                <CheckCircle2 className="w-6 h-6" /> Enquiry Submitted Successfully
+                <CheckCircle2 className="w-6 h-6" /> Ready on WhatsApp
               </div>
               <p className="text-sm">
-                Thank you! Our team has received your enquiry for{' '}
-                <strong>{autoFilledProductLabel}</strong> and will call or WhatsApp you shortly.
+                Your enquiry for <strong>{autoFilledProductLabel}</strong> has been prepared for
+                WhatsApp. If the WhatsApp window did not open automatically, click below.
               </p>
-              <button
-                type="button"
-                onClick={() => setEnquirySubmitted(false)}
-                className="px-5 py-2 rounded-full bg-[#2C1E16] text-white text-xs font-semibold"
-              >
-                Send Another Enquiry
-              </button>
+              <div className="flex flex-wrap gap-3">
+                {lastWhatsappUrl && (
+                  <a
+                    href={lastWhatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#1B5E38] text-white text-xs font-semibold hover:bg-[#14472A] transition-colors"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    Open WhatsApp Enquiry
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setEnquirySubmitted(false)}
+                  className="px-5 py-2 rounded-full bg-[#2C1E16] text-white text-xs font-semibold"
+                >
+                  Send Another Enquiry
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleProductEnquiry} className="space-y-4">

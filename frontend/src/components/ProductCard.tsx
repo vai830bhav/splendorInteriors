@@ -6,6 +6,7 @@ import type { Product } from '../types';
 import {
   buildWhatsAppUrl,
   DEFAULT_WHATSAPP_NUMBER,
+  FALLBACK_FURNITURE_IMAGE,
   formatINR,
   onImageErrorFallback,
 } from '../lib/format';
@@ -18,7 +19,7 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const { config, setQuickViewProduct } = useStore();
 
-  const primaryImg = product.images[0]?.url || '/images/hero-living.jpg';
+  const primaryImg = product.images[0]?.url || FALLBACK_FURNITURE_IMAGE;
   const secondaryImg = product.images[1]?.url || primaryImg;
 
   const price = Number(product.basePrice);

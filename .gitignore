@@ -1,11 +1,9 @@
 node_modules/
+frontend/node_modules/
 dist/
+frontend/dist/
 build/
-.env
-backend/.env
-frontend/.env
-backend/uploads/*
-!backend/uploads/.gitkeep
 *.log
+*.tsbuildinfo
 .DS_Store
 Thumbs.db

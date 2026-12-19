@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Filter, Search, SlidersHorizontal, X } from 'lucide-react';
-import { api, getApiErrorMessage } from '../lib/api';
+import { getCategoryBySlug, queryProducts } from '../lib/catalogService';
 import { StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
 import { useStore } from '../context/StoreContext';
 import { useSEO } from '../hooks/useSEO';
@@ -63,42 +63,23 @@ export function ShopPage({ mode = 'all' }: ShopPageProps) {
   });
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      setLoading(true);
-      setError('');
-      try {
-        const params = new URLSearchParams();
-        if (searchInput.trim()) params.set('search', searchInput.trim());
-        if (selectedCategory) params.set('category', selectedCategory);
-        if (minPrice) params.set('minPrice', minPrice);
-        if (maxPrice) params.set('maxPrice', maxPrice);
-        params.set('sort', sort);
-        params.set('page', String(page));
-        params.set('limit', '12');
+    setError('');
+    const result = queryProducts({
+      search: searchInput.trim() || undefined,
+      category: selectedCategory || undefined,
+      minPrice: minPrice || undefined,
+      maxPrice: maxPrice || undefined,
+      sort,
+      page,
+      limit: 12,
+    });
+    const matchedCategory = mode === 'category' && slug ? getCategoryBySlug(slug) : null;
 
-        const requests: Promise<unknown>[] = [api.get(`/products?${params.toString()}`)];
-        if (mode === 'category' && slug) {
-          requests.push(api.get(`/categories/${slug}`));
-        }
-
-        const [prodRes, catRes] = (await Promise.all(requests)) as [
-          { data: { products: Product[]; pagination: { total: number; totalPages: number } } },
-          { data: { category: Category } } | undefined,
-        ];
-
-        setProducts(prodRes.data.products || []);
-        setTotal(prodRes.data.pagination?.total || 0);
-        setTotalPages(prodRes.data.pagination?.totalPages || 1);
-        setActiveCategoryObj(catRes?.data?.category || null);
-      } catch (err) {
-        setProducts([]);
-        setError(getApiErrorMessage(err, 'Failed to load products from catalog.'));
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    void fetchProducts();
+    setProducts(result.products);
+    setTotal(result.pagination.total);
+    setTotalPages(result.pagination.totalPages);
+    setActiveCategoryObj(matchedCategory);
+    setLoading(false);
   }, [selectedCategory, minPrice, maxPrice, sort, page, searchInput, mode, slug]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
