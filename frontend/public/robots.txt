@@ -1,7 +1,7 @@
-# Update Sitemap URL (and remove /splender/ line) when connecting a custom domain.
+# Update Sitemap URL (and remove /splendorInteriors/ line) when connecting a custom domain.
 User-agent: *
 Allow: /
 Disallow: /search
-Disallow: /splender/search
+Disallow: /splendorInteriors/search
 
-Sitemap: https://vai830bhav.github.io/splender/sitemap.xml
+Sitemap: https://vai830bhav.github.io/splendorInteriors/sitemap.xml

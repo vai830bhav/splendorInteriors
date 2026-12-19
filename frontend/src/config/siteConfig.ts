@@ -6,7 +6,7 @@
  * 2. Update frontend/index.html, frontend/public/robots.txt, and frontend/public/sitemap.xml.
  * 3. If the custom domain serves from the root path "/", also set `base: '/'` in frontend/vite.config.ts.
  */
-export const SITE_URL = 'https://vai830bhav.github.io/splender';
+export const SITE_URL = 'https://vai830bhav.github.io/splendorInteriors';
 
 export const SITE_NAME = 'Splendor Interiors';
 
