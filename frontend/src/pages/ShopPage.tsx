@@ -31,7 +31,8 @@ export function ShopPage({ mode = 'all' }: ShopPageProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
-  const [activeCategoryObj, setActiveCategoryObj] = useState<Category | null>(null);
+  const activeCategoryObj: Category | null =
+    mode === 'category' && slug ? getCategoryBySlug(slug) : null;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -49,12 +50,16 @@ export function ShopPage({ mode = 'all' }: ShopPageProps) {
     setSearchInput(searchParams.get('q') || '');
   }, [searchParams]);
 
+  const isUnknownCategory = mode === 'category' && Boolean(slug) && !activeCategoryObj;
+
   const pageTitle =
     mode === 'category' && activeCategoryObj
       ? `${activeCategoryObj.name} in Rajamahendravaram | Splendor Interiors`
-      : mode === 'search'
-        ? `Search Results${initialQuery ? ` for "${initialQuery}"` : ''} | Splendor Interiors`
-        : 'Furniture & Interior Catalogue — Rajamahendravaram | Splendor Interiors';
+      : isUnknownCategory
+        ? 'Category Not Found | Splendor Interiors'
+        : mode === 'search'
+          ? `Search Results${initialQuery ? ` for "${initialQuery}"` : ''} | Splendor Interiors`
+          : 'Furniture & Interior Catalogue — Rajamahendravaram | Splendor Interiors';
 
   const pageDescription =
     mode === 'category' && activeCategoryObj
@@ -67,7 +72,11 @@ export function ShopPage({ mode = 'all' }: ShopPageProps) {
       : 'furniture catalogue Rajamahendravaram, modular kitchens, wardrobes, sofas, dining tables, TV units, pooja units, Splendor Interiors Andhra Pradesh';
 
   const canonicalPath =
-    mode === 'category' && slug ? `/category/${slug}` : '/products';
+    mode === 'category' && slug
+      ? `/category/${slug}`
+      : mode === 'search'
+        ? '/search'
+        : '/products';
 
   const categoryJsonLd =
     mode === 'category' && activeCategoryObj
@@ -104,7 +113,7 @@ export function ShopPage({ mode = 'all' }: ShopPageProps) {
     keywords: pageKeywords,
     canonicalPath,
     ogImage: activeCategoryObj?.imageUrl,
-    noIndex: mode === 'search',
+    noIndex: mode === 'search' || isUnknownCategory,
     jsonLd: categoryJsonLd,
   });
 
@@ -119,14 +128,12 @@ export function ShopPage({ mode = 'all' }: ShopPageProps) {
       page,
       limit: 12,
     });
-    const matchedCategory = mode === 'category' && slug ? getCategoryBySlug(slug) : null;
 
     setProducts(result.products);
     setTotal(result.pagination.total);
     setTotalPages(result.pagination.totalPages);
-    setActiveCategoryObj(matchedCategory);
     setLoading(false);
-  }, [selectedCategory, minPrice, maxPrice, sort, page, searchInput, mode, slug]);
+  }, [selectedCategory, minPrice, maxPrice, sort, page, searchInput]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

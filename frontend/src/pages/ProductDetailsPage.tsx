@@ -144,7 +144,7 @@ export function ProductDetailsPage() {
     keywords: product
       ? `${product.name}, ${product.category?.name || 'furniture'}, ${product.material}, Splendor Interiors Rajamahendravaram, Andhra Pradesh furniture`
       : undefined,
-    canonicalPath: product ? `/product/${product.slug}` : undefined,
+    canonicalPath: product ? `/product/${product.slug}` : slug ? `/product/${slug}` : undefined,
     ogImage: product?.images[0]?.url,
     ogType: product ? 'product' : 'website',
     noIndex: !loading && !product,

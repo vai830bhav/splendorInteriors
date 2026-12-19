@@ -10,11 +10,13 @@ export const SITE_URL = 'https://vai830bhav.github.io/splendorInteriors';
 
 export const SITE_NAME = 'Splendor Interiors';
 
+export const SITE_ALTERNATE_NAME = 'Splendor Interiors Rajahmundry';
+
 export const SITE_DEFAULT_TITLE =
-  'Splendor Interiors | Luxury Furniture & Interior Design — Rajamahendravaram';
+  'Splendor Interiors | Interior Designers in Rajamahendravaram';
 
 export const SITE_DEFAULT_DESCRIPTION =
-  'Splendor Interiors in Morampudi, Rajamahendravaram, Andhra Pradesh offers handcrafted sofas, teak beds, wardrobes, dining sets, TV units, pooja units, modular kitchens, and turnkey interior design services.';
+  'Discover Splendor Interiors in Rajamahendravaram for stylish home interiors, furniture, modular kitchens, bedroom designs, and personalized interior design solutions.';
 
 export const SITE_DEFAULT_KEYWORDS =
   'Splendor Interiors, interior design Rajamahendravaram, modular kitchens Rajamahendravaram, wardrobes Rajamahendravaram, furniture showroom Rajamahendravaram, Andhra Pradesh interior designers, custom teak furniture, TV units, pooja units, turnkey home interiors';
