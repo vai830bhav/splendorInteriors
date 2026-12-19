@@ -43,7 +43,10 @@ export function HomePage() {
   useSEO({
     title: 'Splendor Interiors | Luxury Furniture & Interior Design — Rajamahendravaram',
     description:
-      'Transform your house into your dream home with Splendor Interiors in Rajamahendravaram. Shop sofas, teak beds, wardrobes, dining sets, modular kitchens, and interior design services.',
+      'Transform your house into your dream home with Splendor Interiors in Morampudi, Rajamahendravaram, Andhra Pradesh. Shop handcrafted sofas, teak beds, wardrobes, dining sets, modular kitchens, and turnkey interior design services.',
+    keywords:
+      'Splendor Interiors, interior design Rajamahendravaram, modular kitchens Rajamahendravaram, wardrobes Rajamahendravaram, furniture showroom Rajamahendravaram, Andhra Pradesh interior designers, custom teak furniture, turnkey home interiors',
+    canonicalPath: '/',
   });
 
   const { config, categories, showToast } = useStore();
@@ -116,22 +119,25 @@ export function HomePage() {
             animate={{ scale: 1 }}
             transition={{ duration: 1.3, ease: LUXURY_EASE }}
             src={heroBanner?.imageUrl || FALLBACK_FURNITURE_IMAGE}
-            alt="Splendor Interiors Luxury Living Room"
+            alt="Splendor Interiors Luxury Living Room in Rajamahendravaram"
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
             onError={onImageErrorFallback}
             className="w-full h-full object-cover opacity-55"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#1F1A17]/95 via-[#1F1A17]/70 to-[#1F1A17]/20" />
         </motion.div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-14 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-20">
-          <div className="max-w-2xl space-y-6">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-20">
+          <div className="max-w-2xl space-y-5 sm:space-y-6">
             <motion.span
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: LUXURY_EASE }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-[#B5945B]/45 text-[#E8D7B7] text-xs uppercase tracking-[0.22em]"
+              className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-[#B5945B]/45 text-[#E8D7B7] text-[10px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.22em]"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#B5945B]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#B5945B] shrink-0" />
               Rajamahendravaram Design Atelier
             </motion.span>
 
@@ -139,7 +145,7 @@ export function HomePage() {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.08, ease: LUXURY_EASE }}
-              className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.06] tracking-tight text-white"
+              className="font-display text-[2.1rem] sm:text-5xl lg:text-6xl font-semibold leading-[1.08] tracking-tight text-white"
             >
               {config?.heroHeadline || 'Transform Your House Into Your Dream Home'}
             </motion.h1>
@@ -148,7 +154,7 @@ export function HomePage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.16, ease: LUXURY_EASE }}
-              className="text-base sm:text-lg text-[#EAE2D6] leading-relaxed max-w-xl"
+              className="text-sm sm:text-lg text-[#EAE2D6] leading-relaxed max-w-xl"
             >
               {config?.heroSubtitle ||
                 'Discover elegant furniture and beautiful interiors crafted for your lifestyle.'}
@@ -158,11 +164,11 @@ export function HomePage() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.24, ease: LUXURY_EASE }}
-              className="flex flex-wrap items-center gap-3.5 pt-2"
+              className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3.5 pt-2"
             >
               <Link
                 to={heroBanner?.ctaLink === '/shop' ? '/products' : heroBanner?.ctaLink || '/products'}
-                className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#B5945B] text-[#1F1A17] font-semibold text-sm hover:bg-[#C9AA72] transition-all shadow-lg hover:shadow-xl active:scale-[0.99]"
+                className="group inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-full bg-[#B5945B] text-[#1F1A17] font-semibold text-sm hover:bg-[#C9AA72] transition-all shadow-lg hover:shadow-xl active:scale-[0.99]"
               >
                 {heroBanner?.ctaText === 'Shop Now' ? 'Explore Collection' : heroBanner?.ctaText || 'Explore Collection'}{' '}
                 <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -170,7 +176,7 @@ export function HomePage() {
 
               <Link
                 to="/interior-design"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full border border-white/40 bg-white/5 backdrop-blur-xs text-white font-medium text-sm hover:bg-white/15 transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-full border border-white/40 bg-white/5 backdrop-blur-xs text-white font-medium text-sm hover:bg-white/15 transition-colors"
               >
                 Book Design Consultation
               </Link>
@@ -182,7 +188,7 @@ export function HomePage() {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#1E6E43] text-white font-semibold text-sm hover:bg-[#165533] transition-colors shadow-lg"
+                className="inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-full bg-[#1E6E43] text-white font-semibold text-sm hover:bg-[#165533] transition-colors shadow-lg"
               >
                 <MessageCircle className="w-4 h-4" /> WhatsApp Enquiry
               </a>
@@ -194,7 +200,7 @@ export function HomePage() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, delay: 0.34, ease: LUXURY_EASE }}
-            className="mt-14 pt-6 border-t border-white/15 grid grid-cols-2 md:grid-cols-4 gap-4 text-xs"
+            className="mt-10 sm:mt-14 pt-6 border-t border-white/15 grid grid-cols-1 min-[380px]:grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 text-xs"
           >
             {[
               { label: 'Curated Interiors', value: '08 Signature Categories' },
@@ -215,7 +221,7 @@ export function HomePage() {
 
       {/* 2. Explore Collections */}
       <RevealSection>
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
           {catalogError && (
             <div className="mb-8 p-4 rounded-2xl bg-[#FDF4F3] border border-[#E8C0BC] text-sm text-[#8E2B22] flex flex-wrap items-center justify-between gap-3">
               <span>{catalogError}</span>
@@ -236,7 +242,7 @@ export function HomePage() {
             actionTo="/products"
           />
 
-          <StaggerGrid className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <StaggerGrid className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
             {categories.map((cat, idx) => (
               <StaggerItem key={cat.id}>
                 <Link
@@ -245,20 +251,21 @@ export function HomePage() {
                 >
                   <img
                     src={cat.imageUrl}
-                    alt={cat.name}
+                    alt={`${cat.name} in Rajamahendravaram — Splendor Interiors`}
                     loading="lazy"
+                    decoding="async"
                     onError={onImageErrorFallback}
                     className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1F1A17]/90 via-[#1F1A17]/25 to-transparent" />
-                  <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/40 backdrop-blur-xs border border-white/15 text-[10px] tracking-[0.2em] text-[#E8D7B7] font-semibold">
+                  <span className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 px-2 sm:px-2.5 py-0.5 rounded-full bg-black/40 backdrop-blur-xs border border-white/15 text-[9px] sm:text-[10px] tracking-[0.2em] text-[#E8D7B7] font-semibold">
                     {String(idx + 1).padStart(2, '0')}
                   </span>
-                  <div className="absolute bottom-0 left-0 right-0 p-4">
-                    <h3 className="font-display text-lg sm:text-xl font-semibold text-white leading-tight group-hover:text-[#E8D7B7] transition-colors">
+                  <div className="absolute bottom-0 left-0 right-0 p-2.5 sm:p-4">
+                    <h3 className="font-display text-base sm:text-xl font-semibold text-white leading-tight group-hover:text-[#E8D7B7] transition-colors">
                       {cat.name}
                     </h3>
-                    <p className="text-xs text-[#E8D7B7] mt-0.5 inline-flex items-center gap-1">
+                    <p className="text-[11px] sm:text-xs text-[#E8D7B7] mt-0.5 inline-flex items-center gap-1">
                       <span>{cat._count?.products ?? 0} Designs</span>
                       <ArrowRight className="w-3 h-3 transition-transform duration-300 group-hover:translate-x-1" />
                     </p>
@@ -305,22 +312,23 @@ export function HomePage() {
       )}
 
       {/* 4. Promotional Banners */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="relative rounded-3xl overflow-hidden bg-[#2C1E16] min-h-[320px] flex items-end p-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+          <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#2C1E16] min-h-[260px] sm:min-h-[320px] flex items-end p-5 sm:p-8">
             <img
               src={promoPrimary?.imageUrl || resolveAssetUrl('/images/modular-kitchen.jpg')}
               alt={promoPrimary?.title || 'Modular Kitchens'}
               loading="lazy"
+              decoding="async"
               onError={onImageErrorFallback}
               className="absolute inset-0 w-full h-full object-cover opacity-55"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#1F1A17]/90 via-[#1F1A17]/40 to-transparent" />
-            <div className="relative space-y-3 text-white max-w-md">
+            <div className="relative space-y-2.5 sm:space-y-3 text-white max-w-md">
               <span className="text-[11px] uppercase tracking-[0.2em] text-[#B5945B] font-semibold">
                 Custom Interior Execution
               </span>
-              <h3 className="font-display text-3xl font-semibold">
+              <h3 className="font-display text-2xl sm:text-3xl font-semibold leading-tight">
                 {promoPrimary?.title || 'Bespoke Modular Kitchens & Wardrobes'}
               </h3>
               <p className="text-sm text-[#E3D9C8]">
@@ -329,27 +337,28 @@ export function HomePage() {
               </p>
               <Link
                 to={promoPrimary?.ctaLink || '/interior-design'}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#B5945B] text-[#1F1A17] text-xs font-semibold hover:bg-white transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[40px] rounded-full bg-[#B5945B] text-[#1F1A17] text-xs font-semibold hover:bg-white transition-colors"
               >
                 {promoPrimary?.ctaText || 'Book Consultation'} <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>
 
-          <div className="relative rounded-3xl overflow-hidden bg-[#2C1E16] min-h-[320px] flex items-end p-8">
+          <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#2C1E16] min-h-[260px] sm:min-h-[320px] flex items-end p-5 sm:p-8">
             <img
               src={promoSecondary?.imageUrl || resolveAssetUrl('/images/dining-teak.jpg')}
               alt={promoSecondary?.title || 'Dining Collection'}
               loading="lazy"
+              decoding="async"
               onError={onImageErrorFallback}
               className="absolute inset-0 w-full h-full object-cover opacity-55"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#1F1A17]/90 via-[#1F1A17]/40 to-transparent" />
-            <div className="relative space-y-3 text-white max-w-md">
+            <div className="relative space-y-2.5 sm:space-y-3 text-white max-w-md">
               <span className="text-[11px] uppercase tracking-[0.2em] text-[#B5945B] font-semibold">
                 Solid Teak Craftsmanship
               </span>
-              <h3 className="font-display text-3xl font-semibold">
+              <h3 className="font-display text-2xl sm:text-3xl font-semibold leading-tight">
                 {promoSecondary?.title || 'Handcrafted Solid Teak Dining & Bedroom Suites'}
               </h3>
               <p className="text-sm text-[#E3D9C8]">
@@ -358,7 +367,7 @@ export function HomePage() {
               </p>
               <Link
                 to={promoSecondary?.ctaLink || '/category/wardrobes'}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#1F1A17] text-xs font-semibold hover:bg-[#B5945B] transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[40px] rounded-full bg-white text-[#1F1A17] text-xs font-semibold hover:bg-[#B5945B] transition-colors"
               >
                 {promoSecondary?.ctaText || 'Explore Wardrobes'} <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -462,6 +471,7 @@ export function HomePage() {
                     src={item.imageUrl}
                     alt={item.title}
                     loading="lazy"
+                    decoding="async"
                     onError={onImageErrorFallback}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
@@ -580,12 +590,12 @@ export function HomePage() {
                     Follow Our Studio
                   </p>
                 </div>
-                <h2 className="font-display text-3xl font-semibold text-[#1F1A17] mt-1">
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#1F1A17] mt-1 break-words">
                   <a
                     href={config?.instagramUrl || INSTAGRAM_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[#94743D] transition-colors inline-flex items-center gap-2"
+                    className="hover:text-[#94743D] transition-colors inline-flex items-center gap-2 break-all sm:break-normal"
                   >
                     @{config?.instagramHandle || INSTAGRAM_HANDLE}
                   </a>{' '}
@@ -620,6 +630,7 @@ export function HomePage() {
                       src={img}
                       alt="Splendor Interiors Instagram Project"
                       loading="lazy"
+                      decoding="async"
                       onError={onImageErrorFallback}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
@@ -636,9 +647,9 @@ export function HomePage() {
 
       {/* 11. Contact & Showroom Location + Newsletter */}
       <RevealSection>
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E3D9C8] p-8 flex flex-col justify-between gap-6">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
+          <div className="lg:col-span-7 bg-white rounded-2xl sm:rounded-3xl border border-[#E3D9C8] p-5 sm:p-8 flex flex-col justify-between gap-6">
             <div className="space-y-3">
               <p className="text-xs uppercase tracking-[0.2em] text-[#94743D] font-semibold">
                 Visit Our Showroom
@@ -676,18 +687,18 @@ export function HomePage() {
               ))}
             </div>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col min-[420px]:flex-row flex-wrap gap-2.5 sm:gap-3">
               <a
                 href={SHOP_MAPS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full bg-[#2C1E16] text-white text-xs font-semibold hover:bg-[#4A3528] transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-5 sm:px-6 py-3 min-h-[44px] rounded-full bg-[#2C1E16] text-white text-xs font-semibold hover:bg-[#4A3528] transition-colors"
               >
                 <MapPin className="w-4 h-4 text-[#B5945B]" /> Get Directions
               </a>
               <Link
                 to="/contact"
-                className="px-6 py-3 rounded-full border border-[#D8CDBE] text-[#2C1E16] text-xs font-semibold hover:bg-[#FAF7F2] transition-colors"
+                className="inline-flex items-center justify-center px-5 sm:px-6 py-3 min-h-[44px] rounded-full border border-[#D8CDBE] text-[#2C1E16] text-xs font-semibold hover:bg-[#FAF7F2] transition-colors"
               >
                 Send Inquiry
               </Link>
@@ -698,14 +709,14 @@ export function HomePage() {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full bg-[#1E6E43] text-white text-xs font-semibold hover:bg-[#165533] transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-5 sm:px-6 py-3 min-h-[44px] rounded-full bg-[#1E6E43] text-white text-xs font-semibold hover:bg-[#165533] transition-colors"
               >
                 <MessageCircle className="w-4 h-4" /> WhatsApp Chinni
               </a>
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-[#EFE9DF] rounded-3xl border border-[#D8CDBE] p-8 flex flex-col justify-center space-y-4">
+          <div className="lg:col-span-5 bg-[#EFE9DF] rounded-2xl sm:rounded-3xl border border-[#D8CDBE] p-5 sm:p-8 flex flex-col justify-center space-y-4">
             <p className="text-xs uppercase tracking-[0.2em] text-[#94743D] font-semibold">
               Design Journal &amp; Offers
             </p>

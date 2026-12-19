@@ -100,15 +100,15 @@ export function SectionHeader({
 }: SectionHeaderProps) {
   if (centered) {
     return (
-      <div className="text-center max-w-2xl mx-auto mb-12 space-y-2.5">
-        <div className="inline-flex items-center gap-2.5">
-          <span className="w-6 h-px bg-[#B5945B]/70" />
-          <p className="text-[11px] uppercase tracking-[0.24em] text-[#94743D] font-semibold">
+      <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12 space-y-2.5">
+        <div className="inline-flex items-center gap-2 sm:gap-2.5">
+          <span className="w-5 sm:w-6 h-px bg-[#B5945B]/70" />
+          <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.24em] text-[#94743D] font-semibold">
             {eyebrow}
           </p>
-          <span className="w-6 h-px bg-[#B5945B]/70" />
+          <span className="w-5 sm:w-6 h-px bg-[#B5945B]/70" />
         </div>
-        <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#1F1A17] leading-tight">
+        <h2 className="font-display text-2xl sm:text-4xl lg:text-[42px] font-semibold text-[#1F1A17] leading-tight">
           {title}
         </h2>
         {subtitle && <p className="text-sm text-[#6E6259] leading-relaxed">{subtitle}</p>}
@@ -117,15 +117,15 @@ export function SectionHeader({
   }
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-      <div className="space-y-1.5">
+    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-10">
+      <div className="space-y-1.5 min-w-0">
         <div className="inline-flex items-center gap-2">
           <span className="w-5 h-px bg-[#B5945B]" />
-          <p className="text-[11px] uppercase tracking-[0.24em] text-[#94743D] font-semibold">
+          <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.24em] text-[#94743D] font-semibold">
             {eyebrow}
           </p>
         </div>
-        <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#1F1A17] leading-tight">
+        <h2 className="font-display text-2xl sm:text-4xl font-semibold text-[#1F1A17] leading-tight">
           {title}
         </h2>
         {subtitle && <p className="text-sm text-[#6E6259] max-w-xl">{subtitle}</p>}

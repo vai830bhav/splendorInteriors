@@ -21,7 +21,7 @@ export function WhatsAppFloatButton() {
   ];
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:bottom-5 sm:right-5 z-50 flex flex-col items-end gap-3">
       <AnimatePresence>
         {open && (
           <motion.div
@@ -29,7 +29,7 @@ export function WhatsAppFloatButton() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.96 }}
             transition={{ duration: 0.22, ease: LUXURY_EASE }}
-            className="w-80 bg-white rounded-2xl shadow-2xl border border-[#E3D9C8] overflow-hidden"
+            className="w-[calc(100vw-2rem)] max-w-80 bg-white rounded-2xl shadow-2xl border border-[#E3D9C8] overflow-hidden"
           >
           <div className="bg-[#2C1E16] text-white px-4 py-3.5 flex items-center justify-between">
             <div>
@@ -86,12 +86,12 @@ export function WhatsAppFloatButton() {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between text-xs py-1.5 px-2 rounded-lg hover:bg-[#FAF7F2]"
+                    className="flex flex-wrap items-center justify-between gap-1 text-xs py-2 px-2 min-h-[40px] rounded-lg hover:bg-[#FAF7F2]"
                   >
-                    <span className="font-medium text-[#2C1E16]">
+                    <span className="font-medium text-[#2C1E16] min-w-0">
                       {c.name} <span className="text-[#6E6259] font-normal">· {c.role}</span>
                     </span>
-                    <span className="text-[#1E6E43] font-semibold">{c.phone}</span>
+                    <span className="text-[#1E6E43] font-semibold shrink-0">{c.phone}</span>
                   </a>
                 ))}
               </div>
@@ -105,7 +105,7 @@ export function WhatsAppFloatButton() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Contact Splendor Interiors on WhatsApp"
-        className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#1E6E43] text-white shadow-xl hover:bg-[#165533] transition-transform hover:scale-105"
+        className="flex items-center justify-center gap-2.5 p-3.5 sm:px-4 sm:py-3 min-w-[52px] min-h-[52px] sm:min-h-[48px] rounded-full bg-[#1E6E43] text-white shadow-xl hover:bg-[#165533] transition-transform hover:scale-105 active:scale-95"
       >
         <MessageCircle className="w-5 h-5" />
         <span className="text-sm font-semibold hidden sm:inline">WhatsApp Us</span>

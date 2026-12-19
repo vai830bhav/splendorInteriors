@@ -1,3 +1,7 @@
+# Update Sitemap URL (and remove /splender/ line) when connecting a custom domain.
 User-agent: *
 Allow: /
+Disallow: /search
+Disallow: /splender/search
+
 Sitemap: https://vai830bhav.github.io/splender/sitemap.xml

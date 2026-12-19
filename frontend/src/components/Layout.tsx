@@ -17,7 +17,7 @@ export function Layout() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1F1A17]">
       <Header />
-      <main className="flex-1">
+      <main className="flex-1 min-w-0">
         <motion.div
           key={pathname}
           initial={{ opacity: 0.92, y: 6 }}

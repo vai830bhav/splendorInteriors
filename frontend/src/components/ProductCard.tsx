@@ -45,6 +45,7 @@ export function ProductCard({ product }: ProductCardProps) {
             src={primaryImg}
             alt={product.name}
             loading="lazy"
+            decoding="async"
             onError={onImageErrorFallback}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
@@ -53,6 +54,7 @@ export function ProductCard({ product }: ProductCardProps) {
               src={secondaryImg}
               alt={`${product.name} alternate view`}
               loading="lazy"
+              decoding="async"
               onError={onImageErrorFallback}
               className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"
             />
@@ -79,7 +81,7 @@ export function ProductCard({ product }: ProductCardProps) {
             type="button"
             onClick={() => setQuickViewProduct(product)}
             aria-label="Quick view product"
-            className="w-9 h-9 rounded-full bg-white/90 text-[#2C1E16] hover:bg-[#2C1E16] hover:text-white flex items-center justify-center shadow-md transition-colors"
+            className="w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-white/90 text-[#2C1E16] hover:bg-[#2C1E16] hover:text-white flex items-center justify-center shadow-md transition-colors"
           >
             <Eye className="w-4 h-4" />
           </button>
@@ -124,29 +126,29 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
 
           {/* Price + Enquiry Actions */}
-          <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F2ECE2]">
-            <div>
-              <span className="text-lg font-bold text-[#2C1E16]">{formatINR(price)}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F2ECE2]">
+            <div className="min-w-0">
+              <span className="text-base sm:text-lg font-bold text-[#2C1E16] whitespace-nowrap">{formatINR(price)}</span>
               {compareAt && compareAt > price && (
-                <span className="ml-2 text-xs text-[#8E8278] line-through">
+                <span className="ml-2 text-xs text-[#8E8278] line-through whitespace-nowrap">
                   {formatINR(compareAt)}
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 shrink-0">
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`WhatsApp enquiry for ${product.name}`}
-                className="p-2 rounded-full bg-[#1E6E43] text-white hover:bg-[#165533] transition-colors"
+                className="w-9 h-9 flex items-center justify-center rounded-full bg-[#1E6E43] text-white hover:bg-[#165533] transition-colors"
               >
-                <MessageCircle className="w-3.5 h-3.5" />
+                <MessageCircle className="w-4 h-4" />
               </a>
               <Link
                 to={`/product/${product.slug}#enquiry`}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#2C1E16] text-[#FAF7F2] text-xs font-semibold hover:bg-[#B5945B] hover:text-[#1F1A17] transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[36px] rounded-full bg-[#2C1E16] text-[#FAF7F2] text-xs font-semibold hover:bg-[#B5945B] hover:text-[#1F1A17] transition-colors whitespace-nowrap"
               >
                 Enquire Now
               </Link>

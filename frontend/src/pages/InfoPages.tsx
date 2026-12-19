@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useSEO } from '../hooks/useSEO';
+import { buildCanonicalUrl } from '../config/siteConfig';
 import {
   buildWhatsAppUrl,
   DEFAULT_WHATSAPP_MESSAGE,
@@ -27,55 +28,62 @@ import {
 
 export function AboutPage() {
   useSEO({
-    title: 'About Us | Splendor Interiors Rajamahendravaram',
+    title: 'About Us — Furniture & Interior Studio in Rajamahendravaram | Splendor Interiors',
     description:
-      'Learn about Splendor Interiors in Morampudi, Rajamahendravaram — our craftsmanship, furniture collections, and turnkey interior design services.',
+      'Learn about Splendor Interiors in Morampudi, Rajamahendravaram, Andhra Pradesh — our teak craftsmanship, modular kitchens, wardrobes, and turnkey interior design services.',
+    keywords:
+      'about Splendor Interiors, furniture showroom Rajamahendravaram, Morampudi interior studio, custom teak furniture Andhra Pradesh',
+    canonicalPath: '/about',
   });
   const { config } = useStore();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12 sm:space-y-16">
       <RevealSection>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <div className="lg:col-span-6 space-y-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
+        <div className="lg:col-span-6 space-y-4 sm:space-y-5">
           <p className="text-xs uppercase tracking-[0.2em] text-[#94743D] font-semibold">
             Our Story &amp; Craft
           </p>
-          <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#1F1A17] leading-tight">
+          <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#1F1A17] leading-tight">
             Timeless Furniture &amp; Thoughtful Interiors in Rajamahendravaram
           </h1>
-          <p className="text-base text-[#4A3528] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#4A3528] leading-relaxed">
             {config?.aboutStory ||
               'Founded in Rajamahendravaram, Splendor Interiors brings together heirloom-grade teak and engineered craftsmanship, bespoke upholstery, and turnkey residential and commercial interior design. From statement living room sofas to complete modular kitchens and wardrobes, every detail is tailored to Indian homes.'}
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
             <Link
               to="/products"
-              className="px-6 py-3 rounded-full bg-[#2C1E16] text-white text-xs font-semibold"
+              className="inline-flex items-center justify-center px-6 py-3 min-h-[44px] rounded-full bg-[#2C1E16] text-white text-xs font-semibold"
             >
               Explore Collections
             </Link>
             <Link
               to="/contact"
-              className="px-6 py-3 rounded-full border border-[#D8CDBE] text-[#2C1E16] text-xs font-semibold"
+              className="inline-flex items-center justify-center px-6 py-3 min-h-[44px] rounded-full border border-[#D8CDBE] text-[#2C1E16] text-xs font-semibold"
             >
               Visit Our Showroom
             </Link>
           </div>
         </div>
 
-        <div className="lg:col-span-6 grid grid-cols-2 gap-4">
+        <div className="lg:col-span-6 grid grid-cols-2 gap-3 sm:gap-4">
           <img
             src={FALLBACK_FURNITURE_IMAGE}
             alt="Splendor Interiors Living Room"
+            loading="lazy"
+            decoding="async"
             onError={onImageErrorFallback}
-            className="rounded-3xl aspect-[3/4] object-cover shadow-md"
+            className="rounded-2xl sm:rounded-3xl aspect-[3/4] object-cover shadow-md w-full"
           />
           <img
             src={resolveAssetUrl('/images/modular-kitchen.jpg')}
             alt="Splendor Interiors Modular Kitchen"
+            loading="lazy"
+            decoding="async"
             onError={onImageErrorFallback}
-            className="rounded-3xl aspect-[3/4] object-cover shadow-md mt-8"
+            className="rounded-2xl sm:rounded-3xl aspect-[3/4] object-cover shadow-md mt-4 sm:mt-8 w-full"
           />
         </div>
       </div>
@@ -116,9 +124,12 @@ export function AboutPage() {
 
 export function ContactPage() {
   useSEO({
-    title: 'Contact Us & Showroom Location | Splendor Interiors',
+    title: 'Contact Us & Showroom Location — Rajamahendravaram | Splendor Interiors',
     description:
-      'Visit Splendor Interiors at Morampudi, Rajamahendravaram or contact Chinni (8341162234) and Sudhakar (9866237360).',
+      'Visit Splendor Interiors at 89-25-31/3, Beside SBI, Sai Nagar, Morampudi, Rajamahendravaram, Andhra Pradesh or contact Chinni (8341162234) and Sudhakar (9866237360).',
+    keywords:
+      'Splendor Interiors contact, Rajamahendravaram furniture showroom address, Morampudi interior design studio, Chinni 8341162234, Sudhakar 9866237360',
+    canonicalPath: '/contact',
   });
   const { config, showToast } = useStore();
   const businessHours =
@@ -157,12 +168,12 @@ export function ContactPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8 sm:space-y-12">
       <div className="max-w-2xl space-y-2">
         <p className="text-xs uppercase tracking-[0.2em] text-[#94743D] font-semibold">
           Get In Touch
         </p>
-        <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#1F1A17]">
+        <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#1F1A17] leading-tight">
           Visit Our Rajamahendravaram Showroom
         </h1>
         <p className="text-sm text-[#6E6259]">
@@ -170,10 +181,10 @@ export function ContactPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
         {/* Info + Map */}
-        <div className="lg:col-span-5 space-y-6">
-          <div className="bg-white rounded-3xl border border-[#E3D9C8] p-6 space-y-5">
+        <div className="lg:col-span-5 space-y-5 sm:space-y-6">
+          <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E3D9C8] p-5 sm:p-6 space-y-5">
             <div className="flex items-start gap-3">
               <MapPin className="w-5 h-5 text-[#B5945B] shrink-0 mt-1" />
               <div className="space-y-1.5">
@@ -203,14 +214,14 @@ export function ContactPage() {
                 Direct Contact Numbers
               </h3>
               {(config?.contacts || []).map((c) => (
-                <div key={c.phone} className="flex items-center justify-between text-sm">
-                  <span>
+                <div key={c.phone} className="flex flex-wrap items-center justify-between gap-1.5 text-sm">
+                  <span className="min-w-0">
                     <strong className="text-[#1F1A17]">{c.name}</strong>{' '}
                     <span className="text-xs text-[#6E6259]">({c.role})</span>
                   </span>
                   <a
                     href={`tel:${c.phone}`}
-                    className="inline-flex items-center gap-1.5 font-semibold text-[#94743D] hover:underline"
+                    className="inline-flex items-center gap-1.5 font-semibold text-[#94743D] hover:underline shrink-0"
                   >
                     <Phone className="w-3.5 h-3.5" /> {c.phone}
                   </a>
@@ -223,7 +234,7 @@ export function ContactPage() {
                 <Clock className="w-3.5 h-3.5 text-[#B5945B]" /> Business Hours
               </h3>
               {businessHours.map((h) => (
-                <div key={h.day} className="flex justify-between text-sm text-[#4A3528]">
+                <div key={h.day} className="flex flex-wrap justify-between gap-1 text-sm text-[#4A3528]">
                   <span>{h.day}</span>
                   <span className="font-semibold text-[#1F1A17]">{h.hours}</span>
                 </div>
@@ -274,9 +285,9 @@ export function ContactPage() {
         {/* Contact Form */}
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-7 bg-white rounded-3xl border border-[#E3D9C8] p-6 sm:p-8 space-y-5 h-fit"
+          className="lg:col-span-7 bg-white rounded-2xl sm:rounded-3xl border border-[#E3D9C8] p-5 sm:p-8 space-y-5 h-fit"
         >
-          <h2 className="font-display text-3xl font-semibold text-[#1F1A17]">Send an Inquiry</h2>
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#1F1A17]">Send an Inquiry</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#4A3528] mb-1">Full Name *</label>
@@ -358,7 +369,7 @@ export function ContactPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2C1E16] text-white text-sm font-semibold hover:bg-[#B5945B] hover:text-[#1F1A17] transition-colors disabled:opacity-50"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 min-h-[44px] rounded-full bg-[#2C1E16] text-white text-sm font-semibold hover:bg-[#B5945B] hover:text-[#1F1A17] transition-colors disabled:opacity-50"
           >
             <Send className="w-4 h-4" />
             {submitting ? 'Sending...' : 'Submit Inquiry'}
@@ -371,9 +382,12 @@ export function ContactPage() {
 
 export function InteriorDesignPage() {
   useSEO({
-    title: 'Interior Design Services | Splendor Interiors Rajamahendravaram',
+    title: 'Interior Design Services in Rajamahendravaram | Splendor Interiors',
     description:
-      'Turnkey home interior design, modular kitchens, wardrobes, false ceilings, and custom furniture in Rajamahendravaram & East Godavari.',
+      'Turnkey home and commercial interior design, modular kitchens, wardrobes, false ceilings, TV units, and custom furniture in Rajamahendravaram & East Godavari, Andhra Pradesh.',
+    keywords:
+      'interior design services Rajamahendravaram, turnkey home interiors Andhra Pradesh, modular kitchen design, wardrobe design Rajamahendravaram, commercial interiors East Godavari, Splendor Interiors',
+    canonicalPath: '/interior-design',
   });
   const { showToast, config } = useStore();
   const [form, setForm] = useState({ name: '', phone: '', city: 'Rajamahendravaram', scope: '3BHK Full Home', notes: '' });
@@ -397,13 +411,13 @@ export function InteriorDesignPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16">
-      <div className="bg-[#2C1E16] text-white rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center space-y-5">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12 sm:space-y-16">
+      <div className="bg-[#2C1E16] text-white rounded-2xl sm:rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div className="lg:col-span-6 p-6 sm:p-12 flex flex-col justify-center space-y-4 sm:space-y-5">
           <span className="text-xs uppercase tracking-[0.2em] text-[#B5945B] font-semibold">
             Turnkey Interior Studio
           </span>
-          <h1 className="font-display text-4xl sm:text-5xl font-semibold leading-tight">
+          <h1 className="font-display text-3xl sm:text-5xl font-semibold leading-tight">
             Bespoke Home &amp; Commercial Interiors
           </h1>
           <p className="text-sm sm:text-base text-[#E3D9C8] leading-relaxed">
@@ -418,15 +432,17 @@ export function InteriorDesignPage() {
             )}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-fit inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#B5945B] text-[#1F1A17] text-xs font-semibold"
+            className="w-full sm:w-fit inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-full bg-[#B5945B] text-[#1F1A17] text-xs font-semibold"
           >
             <MessageCircle className="w-4 h-4" /> Chat With Design Lead
           </a>
         </div>
-        <div className="lg:col-span-6 min-h-[300px]">
+        <div className="lg:col-span-6 min-h-[240px] sm:min-h-[300px]">
           <img
             src={resolveAssetUrl('/images/modular-kitchen.jpg')}
-            alt="Bespoke Interior Design"
+            alt="Bespoke Interior Design and Modular Kitchen in Rajamahendravaram"
+            loading="eager"
+            decoding="async"
             onError={onImageErrorFallback}
             className="w-full h-full object-cover"
           />
@@ -464,9 +480,9 @@ export function InteriorDesignPage() {
 
       <form
         onSubmit={handleBookConsultation}
-        className="bg-white rounded-3xl border border-[#E3D9C8] p-8 max-w-3xl mx-auto space-y-5"
+        className="bg-white rounded-2xl sm:rounded-3xl border border-[#E3D9C8] p-5 sm:p-8 max-w-3xl mx-auto space-y-5"
       >
-        <h2 className="font-display text-3xl font-semibold text-center">
+        <h2 className="font-display text-2xl sm:text-3xl font-semibold text-center">
           Book a Free Showroom / Site Consultation
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -526,7 +542,6 @@ export function InteriorDesignPage() {
 }
 
 export function FaqPage() {
-  useSEO({ title: 'FAQ | Splendor Interiors' });
   const faqs = [
     {
       q: 'Do you customize sofa sizes, fabrics, and wood polish finishes?',
@@ -546,15 +561,37 @@ export function FaqPage() {
     },
   ];
 
+  useSEO({
+    title: 'Frequently Asked Questions | Splendor Interiors Rajamahendravaram',
+    description:
+      'Answers about custom furniture, modular kitchens, wardrobes, delivery areas, and interior design consultations at Splendor Interiors in Rajamahendravaram.',
+    keywords:
+      'Splendor Interiors FAQ, furniture delivery Rajamahendravaram, modular kitchen booking Andhra Pradesh, custom sofa finishes',
+    canonicalPath: '/faq',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      url: buildCanonicalUrl('/faq'),
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    },
+  });
+
   return (
-    <div className="max-w-4xl mx-auto px-4 py-14 space-y-8">
-      <h1 className="font-display text-4xl font-semibold text-[#1F1A17]">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-6 sm:space-y-8">
+      <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#1F1A17]">
         Frequently Asked Questions
       </h1>
       <div className="space-y-4">
         {faqs.map((item) => (
-          <div key={item.q} className="bg-white rounded-2xl border border-[#E3D9C8] p-6 space-y-2">
-            <h2 className="font-display text-2xl font-semibold text-[#1F1A17]">{item.q}</h2>
+          <div key={item.q} className="bg-white rounded-2xl border border-[#E3D9C8] p-5 sm:p-6 space-y-2">
+            <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#1F1A17]">{item.q}</h2>
             <p className="text-sm text-[#4A3528] leading-relaxed">{item.a}</p>
           </div>
         ))}
@@ -568,17 +605,39 @@ export function PolicyPage({
 }: {
   type: 'privacy' | 'terms' | 'shipping';
 }) {
-  const titles = {
-    privacy: 'Privacy Policy',
-    terms: 'Terms & Conditions',
-    shipping: 'Shipping & Returns Policy',
-  };
-  useSEO({ title: `${titles[type]} | Splendor Interiors` });
+  const meta = {
+    privacy: {
+      title: 'Privacy Policy | Splendor Interiors',
+      description:
+        'Read the privacy policy for Splendor Interiors in Rajamahendravaram regarding showroom and WhatsApp enquiries.',
+      path: '/privacy-policy',
+      heading: 'Privacy Policy',
+    },
+    terms: {
+      title: 'Terms & Conditions | Splendor Interiors',
+      description:
+        'Terms and conditions for furniture orders, modular kitchens, and custom interior fabrication at Splendor Interiors.',
+      path: '/terms',
+      heading: 'Terms & Conditions',
+    },
+    shipping: {
+      title: 'Delivery & Installation Policy | Splendor Interiors',
+      description:
+        'Local delivery and assembly timelines across Rajamahendravaram, Andhra Pradesh, Telangana, and pan-India from Splendor Interiors.',
+      path: '/shipping-returns',
+      heading: 'Shipping & Returns Policy',
+    },
+  }[type];
+  useSEO({
+    title: meta.title,
+    description: meta.description,
+    canonicalPath: meta.path,
+  });
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-14">
-      <div className="bg-white rounded-3xl border border-[#E3D9C8] p-8 sm:p-10 space-y-5 text-sm text-[#4A3528] leading-relaxed">
-        <h1 className="font-display text-4xl font-semibold text-[#1F1A17]">{titles[type]}</h1>
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E3D9C8] p-6 sm:p-10 space-y-5 text-sm text-[#4A3528] leading-relaxed">
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#1F1A17]">{meta.heading}</h1>
         {type === 'privacy' && (
           <>
             <p>
@@ -623,11 +682,15 @@ export function PolicyPage({
 }
 
 export function NotFoundPage() {
-  useSEO({ title: 'Page Not Found | Splendor Interiors' });
+  useSEO({
+    title: 'Page Not Found | Splendor Interiors',
+    description: 'The page you are looking for could not be found on Splendor Interiors.',
+    noIndex: true,
+  });
   return (
-    <div className="max-w-2xl mx-auto px-4 py-24 text-center space-y-5">
+    <div className="max-w-2xl mx-auto px-4 py-16 sm:py-24 text-center space-y-5">
       <p className="text-xs uppercase tracking-[0.2em] text-[#94743D] font-semibold">404 Error</p>
-      <h1 className="font-display text-5xl font-semibold text-[#1F1A17]">Page Not Found</h1>
+      <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#1F1A17]">Page Not Found</h1>
       <p className="text-sm text-[#6E6259]">
         The page you are looking for may have moved or is no longer available.
       </p>

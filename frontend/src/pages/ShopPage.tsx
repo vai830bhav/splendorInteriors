@@ -5,6 +5,7 @@ import { getCategoryBySlug, queryProducts } from '../lib/catalogService';
 import { StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
 import { useStore } from '../context/StoreContext';
 import { useSEO } from '../hooks/useSEO';
+import { buildCanonicalUrl } from '../config/siteConfig';
 import type { Category, Product } from '../types';
 import { ProductCard } from '../components/ProductCard';
 
@@ -50,16 +51,61 @@ export function ShopPage({ mode = 'all' }: ShopPageProps) {
 
   const pageTitle =
     mode === 'category' && activeCategoryObj
-      ? `${activeCategoryObj.name} | Splendor Interiors`
+      ? `${activeCategoryObj.name} in Rajamahendravaram | Splendor Interiors`
       : mode === 'search'
         ? `Search Results${initialQuery ? ` for "${initialQuery}"` : ''} | Splendor Interiors`
-        : 'Product Catalogue | Splendor Interiors';
+        : 'Furniture & Interior Catalogue — Rajamahendravaram | Splendor Interiors';
+
+  const pageDescription =
+    mode === 'category' && activeCategoryObj
+      ? `${activeCategoryObj.description} Explore custom ${activeCategoryObj.name.toLowerCase()} at Splendor Interiors in Morampudi, Rajamahendravaram, Andhra Pradesh.`
+      : 'Browse handcrafted sofas, teak beds, wardrobes, dining sets, TV units, pooja units, modular kitchens, and commercial interiors from Splendor Interiors in Rajamahendravaram.';
+
+  const pageKeywords =
+    mode === 'category' && activeCategoryObj
+      ? `${activeCategoryObj.name}, ${activeCategoryObj.name} Rajamahendravaram, Splendor Interiors, custom furniture Andhra Pradesh, interior design Rajamahendravaram`
+      : 'furniture catalogue Rajamahendravaram, modular kitchens, wardrobes, sofas, dining tables, TV units, pooja units, Splendor Interiors Andhra Pradesh';
+
+  const canonicalPath =
+    mode === 'category' && slug ? `/category/${slug}` : '/products';
+
+  const categoryJsonLd =
+    mode === 'category' && activeCategoryObj
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: `${activeCategoryObj.name} — Splendor Interiors`,
+          description: activeCategoryObj.description,
+          url: buildCanonicalUrl(`/category/${activeCategoryObj.slug}`),
+          breadcrumb: {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: buildCanonicalUrl('/') },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Products',
+                item: buildCanonicalUrl('/products'),
+              },
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: activeCategoryObj.name,
+                item: buildCanonicalUrl(`/category/${activeCategoryObj.slug}`),
+              },
+            ],
+          },
+        }
+      : undefined;
 
   useSEO({
     title: pageTitle,
-    description:
-      activeCategoryObj?.description ||
-      'Browse luxury sofas, beds, wardrobes, dining tables, modular kitchens, lighting, and decor from Splendor Interiors.',
+    description: pageDescription,
+    keywords: pageKeywords,
+    canonicalPath,
+    ogImage: activeCategoryObj?.imageUrl,
+    noIndex: mode === 'search',
+    jsonLd: categoryJsonLd,
   });
 
   useEffect(() => {
@@ -102,11 +148,11 @@ export function ShopPage({ mode = 'all' }: ShopPageProps) {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14">
       {/* Header Banner */}
-      <div className="bg-white rounded-3xl border border-[#E3D9C8] p-6 sm:p-10 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-2 max-w-2xl">
-          <div className="text-xs text-[#6E6259] flex items-center gap-2">
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E3D9C8] p-5 sm:p-10 mb-6 sm:mb-8 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
+        <div className="space-y-2 max-w-2xl min-w-0">
+          <div className="text-xs text-[#6E6259] flex flex-wrap items-center gap-2">
             <Link to="/" className="hover:text-[#94743D]">
               Home
             </Link>
@@ -115,7 +161,7 @@ export function ShopPage({ mode = 'all' }: ShopPageProps) {
               {activeCategoryObj ? activeCategoryObj.name : mode === 'search' ? 'Search' : 'Products'}
             </span>
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#1F1A17]">
+          <h1 className="font-display text-2xl sm:text-4xl font-semibold text-[#1F1A17] leading-tight">
             {activeCategoryObj
               ? activeCategoryObj.name
               : mode === 'search'
@@ -128,7 +174,7 @@ export function ShopPage({ mode = 'all' }: ShopPageProps) {
           </p>
         </div>
 
-        <form onSubmit={handleSearchSubmit} className="w-full md:w-80 relative">
+        <form onSubmit={handleSearchSubmit} className="w-full md:w-80 relative shrink-0">
           <input
             type="search"
             value={searchInput}
@@ -137,12 +183,12 @@ export function ShopPage({ mode = 'all' }: ShopPageProps) {
               setPage(1);
             }}
             placeholder="Filter by product or material..."
-            className="w-full bg-[#FAF7F2] border border-[#D8CDBE] rounded-full pl-4 pr-10 py-2.5 text-sm focus:outline-none focus:border-[#B5945B]"
+            className="w-full bg-[#FAF7F2] border border-[#D8CDBE] rounded-full pl-4 pr-11 py-2.5 min-h-[44px] text-sm focus:outline-none focus:border-[#B5945B]"
           />
           <button
             type="submit"
             aria-label="Search catalog"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4A3528]"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-full text-[#4A3528]"
           >
             <Search className="w-4 h-4" />
           </button>
@@ -150,23 +196,23 @@ export function ShopPage({ mode = 'all' }: ShopPageProps) {
       </div>
 
       {/* Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-6">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => setMobileFiltersOpen((v) => !v)}
-            className="lg:hidden inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#D8CDBE] text-xs font-semibold"
+            className="lg:hidden inline-flex items-center gap-2 px-4 min-h-[40px] rounded-full bg-white border border-[#D8CDBE] text-xs font-semibold"
           >
-            <SlidersHorizontal className="w-4 h-4" /> Filters
+            <SlidersHorizontal className="w-4 h-4" /> {mobileFiltersOpen ? 'Hide Filters' : 'Filters'}
           </button>
-          <p className="text-sm text-[#6E6259]">
+          <p className="text-xs sm:text-sm text-[#6E6259]">
             Showing <span className="font-semibold text-[#2C1E16]">{products.length}</span> of{' '}
             <span className="font-semibold text-[#2C1E16]">{total}</span> pieces
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <label htmlFor="sortSelect" className="text-xs font-medium text-[#6E6259]">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <label htmlFor="sortSelect" className="text-xs font-medium text-[#6E6259] shrink-0">
             Sort by:
           </label>
           <select
@@ -176,7 +222,7 @@ export function ShopPage({ mode = 'all' }: ShopPageProps) {
               setSort(e.target.value);
               setPage(1);
             }}
-            className="bg-white border border-[#D8CDBE] rounded-full px-4 py-2 text-xs font-semibold text-[#2C1E16] focus:outline-none focus:border-[#B5945B]"
+            className="bg-white border border-[#D8CDBE] rounded-full px-3.5 sm:px-4 min-h-[40px] text-xs font-semibold text-[#2C1E16] focus:outline-none focus:border-[#B5945B]"
           >
             <option value="popular">Popularity</option>
             <option value="newest">Newest Arrivals</option>
@@ -362,12 +408,12 @@ export function ShopPage({ mode = 'all' }: ShopPageProps) {
 
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="flex items-center justify-center gap-2 mt-10">
+                <div className="flex flex-wrap items-center justify-center gap-2 mt-8 sm:mt-10">
                   <button
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="px-4 py-2 rounded-full bg-white border border-[#D8CDBE] text-xs font-semibold disabled:opacity-40"
+                    className="px-4 min-h-[40px] rounded-full bg-white border border-[#D8CDBE] text-xs font-semibold disabled:opacity-40"
                   >
                     Previous
                   </button>
@@ -378,7 +424,7 @@ export function ShopPage({ mode = 'all' }: ShopPageProps) {
                     type="button"
                     disabled={page >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="px-4 py-2 rounded-full bg-white border border-[#D8CDBE] text-xs font-semibold disabled:opacity-40"
+                    className="px-4 min-h-[40px] rounded-full bg-white border border-[#D8CDBE] text-xs font-semibold disabled:opacity-40"
                   >
                     Next
                   </button>

@@ -21,6 +21,7 @@ import {
 } from '../lib/catalogService';
 import { useStore } from '../context/StoreContext';
 import { useSEO } from '../hooks/useSEO';
+import { buildAbsoluteAssetUrl, buildCanonicalUrl } from '../config/siteConfig';
 import {
   buildWhatsAppUrl,
   DEFAULT_WHATSAPP_NUMBER,
@@ -75,9 +76,79 @@ export function ProductDetailsPage() {
   const [reviewComment, setReviewComment] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
 
+  const productSeoJsonLd = product
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: product.name,
+          sku: product.sku,
+          description: product.description || product.shortDescription,
+          category: product.category?.name,
+          material: product.material,
+          image: product.images.map((img) => buildAbsoluteAssetUrl(img.url)),
+          brand: {
+            '@type': 'Brand',
+            name: 'Splendor Interiors',
+          },
+          offers: {
+            '@type': 'Offer',
+            url: buildCanonicalUrl(`/product/${product.slug}`),
+            priceCurrency: 'INR',
+            price: Number(product.basePrice),
+            availability:
+              product.stock > 0
+                ? 'https://schema.org/InStock'
+                : 'https://schema.org/PreOrder',
+            seller: {
+              '@type': 'FurnitureStore',
+              name: 'Splendor Interiors',
+            },
+          },
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: buildCanonicalUrl('/') },
+            ...(product.category
+              ? [
+                  {
+                    '@type': 'ListItem',
+                    position: 2,
+                    name: product.category.name,
+                    item: buildCanonicalUrl(`/category/${product.category.slug}`),
+                  },
+                ]
+              : []),
+            {
+              '@type': 'ListItem',
+              position: product.category ? 3 : 2,
+              name: product.name,
+              item: buildCanonicalUrl(`/product/${product.slug}`),
+            },
+          ],
+        },
+      ]
+    : undefined;
+
   useSEO({
-    title: product?.metaTitle || product?.name || 'Product Details',
-    description: product?.metaDescription || product?.shortDescription,
+    title: product
+      ? `${product.name} | Splendor Interiors Rajamahendravaram`
+      : loading
+        ? 'Product Details | Splendor Interiors'
+        : 'Product Not Found | Splendor Interiors',
+    description: product
+      ? `${product.shortDescription} Crafted in ${product.material}. Available at Splendor Interiors, Morampudi, Rajamahendravaram.`
+      : undefined,
+    keywords: product
+      ? `${product.name}, ${product.category?.name || 'furniture'}, ${product.material}, Splendor Interiors Rajamahendravaram, Andhra Pradesh furniture`
+      : undefined,
+    canonicalPath: product ? `/product/${product.slug}` : undefined,
+    ogImage: product?.images[0]?.url,
+    ogType: product ? 'product' : 'website',
+    noIndex: !loading && !product,
+    jsonLd: productSeoJsonLd,
   });
 
   useEffect(() => {
@@ -217,9 +288,9 @@ export function ProductDetailsPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-16">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 space-y-10 sm:space-y-16">
       {/* Breadcrumb */}
-      <nav className="text-xs text-[#6E6259] flex flex-wrap items-center gap-2">
+      <nav className="text-xs text-[#6E6259] flex flex-wrap items-center gap-1.5 sm:gap-2">
         <Link to="/" className="hover:text-[#94743D]">
           Home
         </Link>
@@ -236,11 +307,11 @@ export function ProductDetailsPage() {
       </nav>
 
       {/* Main Product Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10">
         {/* Image Gallery with Zoom */}
-        <div className="lg:col-span-7 space-y-4">
+        <div className="lg:col-span-7 space-y-3 sm:space-y-4">
           <div
-            className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-[#EFE9DF] border border-[#E3D9C8] cursor-zoom-in"
+            className="relative aspect-[4/3] rounded-2xl sm:rounded-3xl overflow-hidden bg-[#EFE9DF] border border-[#E3D9C8] md:cursor-zoom-in"
             onMouseEnter={() => setZoomActive(true)}
             onMouseLeave={() => setZoomActive(false)}
             onMouseMove={(e) => {
@@ -255,6 +326,9 @@ export function ProductDetailsPage() {
                 key={currentImgUrl}
                 src={currentImgUrl}
                 alt={product.name}
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
                 onError={onImageErrorFallback}
                 initial={{ opacity: 0.45 }}
                 animate={{ opacity: 1 }}
@@ -268,19 +342,19 @@ export function ProductDetailsPage() {
                 className="w-full h-full object-cover transition-transform duration-200"
               />
             </AnimatePresence>
-            <span className="absolute bottom-4 right-4 px-3 py-1.5 rounded-full bg-white/90 text-[#2C1E16] text-xs font-medium inline-flex items-center gap-1.5 shadow-sm">
+            <span className="hidden md:inline-flex absolute bottom-4 right-4 px-3 py-1.5 rounded-full bg-white/90 text-[#2C1E16] text-xs font-medium items-center gap-1.5 shadow-sm">
               <ZoomIn className="w-3.5 h-3.5 text-[#B5945B]" /> Hover to zoom
             </span>
           </div>
 
           {gallery.length > 1 && (
-            <div className="flex gap-3 overflow-x-auto pb-1">
+            <div className="flex gap-2.5 sm:gap-3 overflow-x-auto pb-1 -mx-1 px-1">
               {gallery.map((img, idx) => (
                 <button
                   key={img.id || idx}
                   type="button"
                   onClick={() => setActiveImage(idx)}
-                  className={`w-24 h-20 rounded-xl overflow-hidden border-2 shrink-0 transition-all ${
+                  className={`w-20 h-16 sm:w-24 sm:h-20 rounded-xl overflow-hidden border-2 shrink-0 transition-all ${
                     activeImage === idx
                       ? 'border-[#B5945B] shadow-md'
                       : 'border-[#E3D9C8] opacity-75 hover:opacity-100'
@@ -289,6 +363,8 @@ export function ProductDetailsPage() {
                   <img
                     src={img.url}
                     alt={img.altText || product.name}
+                    loading="lazy"
+                    decoding="async"
                     onError={onImageErrorFallback}
                     className="w-full h-full object-cover"
                   />
@@ -307,11 +383,11 @@ export function ProductDetailsPage() {
               </span>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#1F1A17] leading-tight">
+            <h1 className="font-display text-2xl sm:text-4xl font-semibold text-[#1F1A17] leading-tight">
               {product.name}
             </h1>
 
-            <div className="flex items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1">
               <div className="flex items-center gap-1 text-sm">
                 <Star
                   className={`w-4 h-4 ${
@@ -323,7 +399,7 @@ export function ProductDetailsPage() {
                 </span>
                 <span className="text-[#6E6259]">({product.reviewCount} reviews)</span>
               </div>
-              <span className="text-[#D8CDBE]">|</span>
+              <span className="hidden min-[380px]:inline text-[#D8CDBE]">|</span>
               <span
                 className={`text-xs font-semibold ${
                   availableStock > 0 ? 'text-[#1E6E43]' : 'text-amber-700'
@@ -336,9 +412,9 @@ export function ProductDetailsPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#E3D9C8] p-5 space-y-1">
-            <div className="flex items-baseline gap-3">
-              <span className="text-3xl font-bold text-[#2C1E16]">{formatINR(price)}</span>
+          <div className="bg-white rounded-2xl border border-[#E3D9C8] p-4 sm:p-5 space-y-1">
+            <div className="flex flex-wrap items-baseline gap-2.5 sm:gap-3">
+              <span className="text-2xl sm:text-3xl font-bold text-[#2C1E16]">{formatINR(price)}</span>
               {compareAt && compareAt > price && (
                 <span className="text-sm text-[#8E8278] line-through">{formatINR(compareAt)}</span>
               )}
@@ -424,19 +500,20 @@ export function ProductDetailsPage() {
             <p className="text-xs font-semibold uppercase tracking-wider text-[#2C1E16] flex items-center gap-1.5">
               <MapPin className="w-4 h-4 text-[#B5945B]" /> Check Delivery &amp; Installation
             </p>
-            <form onSubmit={handlePinCheck} className="flex gap-2">
+            <form onSubmit={handlePinCheck} className="flex flex-col min-[360px]:flex-row gap-2">
               <input
                 type="text"
+                inputMode="numeric"
                 maxLength={6}
                 value={pinCode}
                 onChange={(e) => setPinCode(e.target.value.replace(/\D/g, ''))}
                 placeholder="Enter 6-digit PIN (e.g. 533105)"
-                className="flex-1 px-4 py-2 rounded-full bg-[#FAF7F2] border border-[#D8CDBE] text-sm focus:outline-none focus:border-[#B5945B]"
+                className="flex-1 min-w-0 px-4 py-2.5 min-h-[44px] rounded-full bg-[#FAF7F2] border border-[#D8CDBE] text-sm focus:outline-none focus:border-[#B5945B]"
               />
               <button
                 type="submit"
                 disabled={checkingPin}
-                className="px-5 py-2 rounded-full bg-[#2C1E16] text-white text-xs font-semibold"
+                className="px-5 py-2.5 min-h-[44px] rounded-full bg-[#2C1E16] text-white text-xs font-semibold shrink-0"
               >
                 {checkingPin ? 'Checking...' : 'Check'}
               </button>
@@ -516,13 +593,13 @@ export function ProductDetailsPage() {
       {/* Product Enquiry Form Section */}
       <section
         id="enquiry"
-        className="bg-white rounded-3xl border border-[#E3D9C8] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+        className="bg-white rounded-2xl sm:rounded-3xl border border-[#E3D9C8] p-5 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start"
       >
         <div className="lg:col-span-5 space-y-4">
           <p className="text-xs uppercase tracking-[0.2em] text-[#94743D] font-semibold">
             Direct Showroom Desk
           </p>
-          <h2 className="font-display text-3xl font-semibold text-[#1F1A17]">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#1F1A17]">
             Enquire About This Piece
           </h2>
           <p className="text-sm text-[#4A3528] leading-relaxed">
@@ -532,11 +609,11 @@ export function ProductDetailsPage() {
           <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E3D9C8] space-y-2 text-xs">
             <p className="font-semibold text-[#1F1A17]">Prefer speaking directly?</p>
             {(config?.contacts || []).map((c) => (
-              <div key={c.phone} className="flex items-center justify-between">
-                <span className="text-[#6E6259]">
+              <div key={c.phone} className="flex flex-wrap items-center justify-between gap-1.5">
+                <span className="text-[#6E6259] min-w-0">
                   {c.name} ({c.role})
                 </span>
-                <a href={`tel:${c.phone}`} className="font-semibold text-[#94743D] hover:underline">
+                <a href={`tel:${c.phone}`} className="font-semibold text-[#94743D] hover:underline shrink-0">
                   {c.phone}
                 </a>
               </div>
@@ -646,7 +723,7 @@ export function ProductDetailsPage() {
               <button
                 type="submit"
                 disabled={submittingEnquiry}
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2C1E16] text-white text-sm font-semibold hover:bg-[#B5945B] hover:text-[#1F1A17] transition-colors disabled:opacity-50"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 min-h-[44px] rounded-full bg-[#2C1E16] text-white text-sm font-semibold hover:bg-[#B5945B] hover:text-[#1F1A17] transition-colors disabled:opacity-50"
               >
                 <Send className="w-4 h-4" />
                 {submittingEnquiry ? 'Submitting Enquiry...' : 'Submit Product Enquiry'}
@@ -658,7 +735,7 @@ export function ProductDetailsPage() {
 
       {/* Frequently Paired Together */}
       {fbt.length > 0 && (
-        <section className="bg-white rounded-3xl border border-[#E3D9C8] p-6 sm:p-8 space-y-6">
+        <section className="bg-white rounded-2xl sm:rounded-3xl border border-[#E3D9C8] p-5 sm:p-8 space-y-6">
           <div>
             <p className="text-xs uppercase tracking-[0.18em] text-[#94743D] font-semibold">
               Complete the Room
@@ -667,7 +744,7 @@ export function ProductDetailsPage() {
               Complementary Designs
             </h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {fbt.map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}
@@ -694,7 +771,7 @@ export function ProductDetailsPage() {
                   key={rev.id}
                   className="bg-white rounded-2xl border border-[#E3D9C8] p-5 space-y-2"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-semibold text-sm text-[#1F1A17]">{rev.authorName}</span>
                     <span className="text-xs text-[#6E6259]">
                       {new Date(rev.createdAt).toLocaleDateString('en-IN')}

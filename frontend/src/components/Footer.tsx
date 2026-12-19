@@ -25,7 +25,7 @@ export function Footer() {
 
   return (
     <footer className="bg-[#2C1E16] text-[#EFE9DF] border-t border-[#4A3528]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
         {/* Brand & Address */}
         <div className="space-y-4">
           <Link to="/" className="inline-flex items-center gap-3 group">
@@ -33,6 +33,8 @@ export function Footer() {
               <img
                 src={UPDATED_LOGO_URL}
                 alt="Splendor Interiors — For Beautiful Living Ideas"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-contain"
               />
             </div>
@@ -155,14 +157,14 @@ export function Footer() {
           <h4 className="font-display text-lg font-semibold text-white">Showroom Contacts</h4>
           <ul className="space-y-2.5 text-sm">
             {contacts.map((c) => (
-              <li key={c.phone} className="flex items-center justify-between border-b border-[#3D2B20] pb-2">
-                <div>
+              <li key={c.phone} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3D2B20] pb-2">
+                <div className="min-w-0">
                   <p className="font-medium text-white">{c.name}</p>
                   <p className="text-xs text-[#B8ABA0]">{c.role}</p>
                 </div>
                 <a
                   href={`tel:${c.phone}`}
-                  className="inline-flex items-center gap-1.5 text-[#B5945B] hover:text-white font-medium"
+                  className="inline-flex items-center gap-1.5 text-[#B5945B] hover:text-white font-medium min-h-[36px] shrink-0"
                 >
                   <Phone className="w-3.5 h-3.5" />
                   {c.phone}
@@ -182,8 +184,8 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-[#3D2B20] py-5 px-4">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#B8ABA0]">
+      <div className="border-t border-[#3D2B20] py-5 px-4 pb-20 sm:pb-5">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#B8ABA0] text-center sm:text-left">
           <p>© {new Date().getFullYear()} Splendor Interiors, Rajamahendravaram. All rights reserved.</p>
           <p>Prices in Indian Rupee (₹) · Enquire via Showroom, Phone, or WhatsApp</p>
         </div>

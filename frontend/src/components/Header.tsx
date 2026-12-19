@@ -47,9 +47,9 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E3D9C8]">
       {/* Top Announcement & Contact Bar */}
-      <div className="bg-[#2C1E16] text-[#FAF7F2] text-xs py-2 px-4">
+      <div className="bg-[#2C1E16] text-[#FAF7F2] text-[11px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <p className="tracking-wide text-center sm:text-left flex-1">
+          <p className="tracking-wide text-center sm:text-left flex-1 leading-snug">
             {config?.announcementText || 'Complimentary Interior Consultation in Rajamahendravaram'}
           </p>
           <div className="hidden md:flex items-center gap-4 text-[#E3D9C8]">
@@ -74,31 +74,32 @@ export function Header() {
       </div>
 
       {/* Main Header Row */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
         {/* Mobile Menu Button + Logo */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="lg:hidden p-2 rounded-lg text-[#2C1E16] hover:bg-[#EFE9DF]"
+            className="lg:hidden p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-[#2C1E16] hover:bg-[#EFE9DF] shrink-0"
             aria-label="Toggle navigation menu"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
           </button>
 
-          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
-            <div className="splendor-logo-frame w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 rounded-xl bg-white border border-[#E3D9C8] shadow-xs p-0.5 flex items-center justify-center overflow-hidden group-hover:border-[#B5945B] transition-colors shrink-0">
+          <Link to="/" className="flex items-center gap-2 sm:gap-3 group min-w-0 shrink">
+            <div className="splendor-logo-frame w-10 h-10 sm:w-14 sm:h-14 lg:w-16 lg:h-16 rounded-xl bg-white border border-[#E3D9C8] shadow-xs p-0.5 flex items-center justify-center overflow-hidden group-hover:border-[#B5945B] transition-colors shrink-0">
               <img
                 src={UPDATED_LOGO_URL}
                 alt="Splendor Interiors — For Beautiful Living Ideas"
+                decoding="async"
                 className="w-full h-full object-contain"
               />
             </div>
-            <div>
-              <span className="font-display text-base sm:text-xl lg:text-2xl font-semibold tracking-tight text-[#2C1E16] block leading-none whitespace-nowrap">
+            <div className="min-w-0">
+              <span className="font-display text-[17px] sm:text-xl lg:text-2xl font-semibold tracking-tight text-[#2C1E16] block leading-none truncate">
                 Splendor Interiors
               </span>
-              <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-[#6E6259] block mt-0.5 whitespace-nowrap">
+              <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.2em] text-[#6E6259] block mt-0.5 truncate">
                 Rajamahendravaram
               </span>
             </div>
@@ -125,13 +126,13 @@ export function Header() {
         </form>
 
         {/* Action Links (No Cart) */}
-        <div className="flex items-center gap-1.5 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-full border border-[#D8CDBE] bg-white hover:bg-[#EFE9DF] text-[#2C1E16] text-xs font-medium transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 min-w-[38px] min-h-[38px] p-2 sm:px-2.5 sm:py-2 rounded-full border border-[#D8CDBE] bg-white hover:bg-[#EFE9DF] text-[#2C1E16] text-xs font-medium transition-colors"
           >
             {theme === 'dark' ? (
               <Sun className="w-4 h-4 text-[#B5945B]" />
@@ -145,7 +146,8 @@ export function Header() {
             href={buildWhatsAppUrl(primaryPhone, DEFAULT_WHATSAPP_MESSAGE)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#1E6E43] text-white hover:bg-[#165533] transition-colors text-xs font-semibold"
+            aria-label="Enquire on WhatsApp"
+            className="inline-flex items-center justify-center gap-2 min-w-[38px] min-h-[38px] p-2 sm:px-3.5 sm:py-2 rounded-full bg-[#1E6E43] text-white hover:bg-[#165533] transition-colors text-xs font-semibold"
           >
             <MessageCircle className="w-4 h-4" />
             <span className="hidden sm:inline">Enquire</span>
@@ -217,6 +219,8 @@ export function Header() {
                         <img
                           src={cat.imageUrl}
                           alt={cat.name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-11 h-11 rounded-lg object-cover bg-[#EFE9DF] group-hover:scale-105 transition-transform duration-300"
                         />
                         <div className="min-w-0">
@@ -285,27 +289,28 @@ export function Header() {
             transition={{ duration: 0.25, ease: LUXURY_EASE }}
             className="lg:hidden bg-white border-t border-[#E3D9C8] overflow-hidden"
           >
-            <div className="px-4 py-4 space-y-4 max-h-[80vh] overflow-y-auto">
-          <div className="flex items-center justify-between pb-2 border-b border-[#EFE9DF]">
+            <div className="px-3.5 sm:px-4 pt-4 pb-6 space-y-4 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EFE9DF]">
             <Link
               to="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5"
+              className="flex items-center gap-2.5 min-w-0"
             >
-              <div className="splendor-logo-frame w-11 h-11 rounded-lg bg-white border border-[#E3D9C8] p-0.5 flex items-center justify-center overflow-hidden shrink-0">
+              <div className="splendor-logo-frame w-10 h-10 rounded-lg bg-white border border-[#E3D9C8] p-0.5 flex items-center justify-center overflow-hidden shrink-0">
                 <img
                   src={UPDATED_LOGO_URL}
                   alt="Splendor Interiors"
+                  decoding="async"
                   className="w-full h-full object-contain"
                 />
               </div>
-              <span className="font-display text-lg font-semibold text-[#2C1E16]">
+              <span className="font-display text-lg font-semibold text-[#2C1E16] truncate">
                 Splendor Interiors
               </span>
             </Link>
             <a
               href={`tel:${primaryPhone}`}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#94743D]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#94743D] min-h-[36px] px-2"
             >
               <Phone className="w-3.5 h-3.5" /> {primaryPhone}
             </a>
@@ -317,12 +322,12 @@ export function Header() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search furniture..."
-              className="w-full bg-[#FAF7F2] border border-[#D8CDBE] rounded-full pl-4 pr-10 py-2.5 text-sm"
+              className="w-full bg-[#FAF7F2] border border-[#D8CDBE] rounded-full pl-4 pr-11 py-2.5 min-h-[44px] text-sm"
             />
             <button
               type="submit"
               aria-label="Search"
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-[#2C1E16]"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-full text-[#2C1E16]"
             >
               <Search className="w-4 h-4" />
             </button>
@@ -332,42 +337,42 @@ export function Header() {
             <Link
               to="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-lg bg-[#FAF7F2] font-medium"
+              className="px-3 py-2.5 min-h-[44px] flex items-center rounded-lg bg-[#FAF7F2] font-medium"
             >
               Home
             </Link>
             <Link
               to="/products"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-lg bg-[#FAF7F2] font-medium"
+              className="px-3 py-2.5 min-h-[44px] flex items-center rounded-lg bg-[#FAF7F2] font-medium"
             >
               Products
             </Link>
             <Link
               to="/interior-design"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-lg bg-[#FAF7F2] font-medium text-[#94743D]"
+              className="px-3 py-2.5 min-h-[44px] flex items-center rounded-lg bg-[#FAF7F2] font-medium text-[#94743D]"
             >
               Interior Design
             </Link>
             <Link
               to="/about"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-lg bg-[#FAF7F2]"
+              className="px-3 py-2.5 min-h-[44px] flex items-center rounded-lg bg-[#FAF7F2]"
             >
               About Us
             </Link>
             <Link
               to="/contact"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-lg bg-[#FAF7F2] font-medium"
+              className="px-3 py-2.5 min-h-[44px] flex items-center rounded-lg bg-[#FAF7F2] font-medium"
             >
               Contact Us
             </Link>
             <a
               href={`tel:+91${config?.primaryWhatsappNumber || DEFAULT_WHATSAPP_NUMBER}`}
               onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-lg bg-[#EFE9DF] font-semibold text-[#2C1E16]"
+              className="px-3 py-2.5 min-h-[44px] flex items-center rounded-lg bg-[#EFE9DF] font-semibold text-[#2C1E16]"
             >
               Call Showroom
             </a>
@@ -383,7 +388,7 @@ export function Header() {
                   key={c.id}
                   to={`/category/${c.slug}`}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-2.5 py-2 rounded-lg hover:bg-[#FAF7F2] text-[#2C1E16] border border-[#EFE9DF]"
+                  className="px-2.5 py-2.5 min-h-[40px] flex items-center rounded-lg hover:bg-[#FAF7F2] text-[#2C1E16] border border-[#EFE9DF] min-w-0 break-words leading-snug"
                 >
                   {c.name}
                 </Link>
