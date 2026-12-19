@@ -183,7 +183,6 @@ export function AdminSettingsPage() {
                 const map: Record<string, string> = {
                   Chinni: '8341162234',
                   Sudhakar: '9866237360',
-                  Manohar: '9491115400',
                 };
                 setSettings({
                   ...settings,
@@ -195,7 +194,6 @@ export function AdminSettingsPage() {
             >
               <option value="Chinni">Chinni (8341162234)</option>
               <option value="Sudhakar">Sudhakar (9866237360)</option>
-              <option value="Manohar">Manohar (9491115400)</option>
             </select>
           </div>
 

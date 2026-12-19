@@ -1,8 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { api, AUTH_TOKEN_KEY, getApiErrorMessage } from '../lib/api';
+import { api, AUTH_TOKEN_KEY } from '../lib/api';
 import type { Category, Product, PublicStoreConfig, User } from '../types';
 
-const GUEST_WISHLIST_KEY = 'splendor_guest_wishlist';
+const THEME_STORAGE_KEY = 'splendor_theme';
+export type ThemeMode = 'light' | 'dark';
 
 interface ToastMessage {
   id: number;
@@ -15,14 +16,13 @@ interface StoreContextValue {
   authLoading: boolean;
   config: PublicStoreConfig | null;
   categories: Category[];
-  wishlistIds: string[];
-  wishlistProducts: Product[];
   quickViewProduct: Product | null;
   setQuickViewProduct: (p: Product | null) => void;
+  theme: ThemeMode;
+  setTheme: (mode: ThemeMode) => void;
+  toggleTheme: () => void;
   showToast: (text: string, type?: 'success' | 'error' | 'info') => void;
-  refreshWishlist: () => Promise<void>;
   refreshConfig: () => Promise<void>;
-  toggleWishlist: (product: Product) => Promise<void>;
   loginUser: (userData: User, token: string) => Promise<void>;
   logoutUser: () => Promise<void>;
 }
@@ -33,21 +33,19 @@ const FALLBACK_CONFIG: PublicStoreConfig = {
   businessName: 'Splendor Interiors',
   businessAddress:
     '89-25-31/3, Beside SBI, Sai Nagar, Morampudi, Rajamahendravaram, Andhra Pradesh, India.',
-  instagramHandle: 'splendor_interior_rjy',
-  instagramUrl: 'https://www.instagram.com/splendor_interior_rjy/',
+  instagramHandle: 'splendor_interiors_rjy',
+  instagramUrl: 'https://www.instagram.com/splendor_interiors_rjy/',
   primaryWhatsappName: 'Chinni',
   primaryWhatsappNumber: '8341162234',
   contacts: [
     { name: 'Chinni', phone: '8341162234', role: 'Design & Sales Lead' },
     { name: 'Sudhakar', phone: '9866237360', role: 'Furniture & Custom Orders' },
-    { name: 'Manohar', phone: '9491115400', role: 'Interior Projects & Delivery' },
   ],
   businessHours: [
-    { day: 'Monday - Saturday', hours: '10:00 AM - 8:30 PM' },
-    { day: 'Sunday', hours: '11:00 AM - 6:00 PM' },
+    { day: 'Monday – Saturday', hours: '9:30 AM – 7:00 PM' },
+    { day: 'Sunday', hours: 'Closed' },
   ],
-  announcementText:
-    'Visit Our Morampudi Showroom in Rajamahendravaram · Call or WhatsApp 8341162234 for Custom Quotes',
+  announcementText: 'Complimentary Interior Consultation in Rajamahendravaram',
   heroHeadline: 'Transform Your House Into Your Dream Home',
   heroSubtitle: 'Discover elegant furniture and beautiful interiors crafted for your lifestyle.',
   aboutStory: '',
@@ -60,18 +58,32 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [authLoading, setAuthLoading] = useState(true);
   const [config, setConfig] = useState<PublicStoreConfig | null>(FALLBACK_CONFIG);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [wishlistProducts, setWishlistProducts] = useState<Product[]>([]);
-  const [guestWishlistIds, setGuestWishlistIds] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem(GUEST_WISHLIST_KEY);
-      const parsed = raw ? (JSON.parse(raw) as unknown[]) : [];
-      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
-    } catch {
-      return [];
-    }
-  });
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [theme, setThemeState] = useState<ThemeMode>(() => {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [theme]);
+
+  const setTheme = useCallback((mode: ThemeMode) => {
+    setThemeState(mode);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   const showToast = useCallback((text: string, type: 'success' | 'error' | 'info' = 'success') => {
     const id = Date.now() + Math.random();
@@ -110,19 +122,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const refreshWishlist = useCallback(async () => {
-    if (!localStorage.getItem(AUTH_TOKEN_KEY)) {
-      setWishlistProducts([]);
-      return;
-    }
-    try {
-      const res = await api.get('/wishlist');
-      setWishlistProducts(res.data.items || []);
-    } catch {
-      setWishlistProducts([]);
-    }
-  }, []);
-
   useEffect(() => {
     const init = async () => {
       await refreshConfig();
@@ -137,52 +136,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }
       }
       setAuthLoading(false);
-      await refreshWishlist();
     };
     void init();
-  }, [refreshConfig, refreshWishlist]);
+  }, [refreshConfig]);
 
-  const wishlistIds = user ? wishlistProducts.map((p) => p.id) : guestWishlistIds;
-
-  const toggleWishlist = useCallback(
-    async (product: Product) => {
-      if (user) {
-        const exists = wishlistProducts.some((p) => p.id === product.id);
-        try {
-          if (exists) {
-            await api.delete(`/wishlist/${product.id}`);
-            setWishlistProducts((prev) => prev.filter((p) => p.id !== product.id));
-            showToast('Removed from saved items', 'info');
-          } else {
-            await api.post('/wishlist', { productId: product.id });
-            setWishlistProducts((prev) => [product, ...prev]);
-            showToast('Saved to wishlist');
-          }
-        } catch (err) {
-          showToast(getApiErrorMessage(err), 'error');
-        }
-        return;
-      }
-
-      setGuestWishlistIds((prev) => {
-        const exists = prev.includes(product.id);
-        const next = exists ? prev.filter((id) => id !== product.id) : [product.id, ...prev];
-        localStorage.setItem(GUEST_WISHLIST_KEY, JSON.stringify(next));
-        showToast(exists ? 'Removed from saved items' : 'Saved to wishlist', exists ? 'info' : 'success');
-        return next;
-      });
-    },
-    [user, wishlistProducts, showToast]
-  );
-
-  const loginUser = useCallback(
-    async (userData: User, token: string) => {
-      localStorage.setItem(AUTH_TOKEN_KEY, token);
-      setUser(userData);
-      await refreshWishlist();
-    },
-    [refreshWishlist]
-  );
+  const loginUser = useCallback(async (userData: User, token: string) => {
+    localStorage.setItem(AUTH_TOKEN_KEY, token);
+    setUser(userData);
+  }, []);
 
   const logoutUser = useCallback(async () => {
     try {
@@ -192,7 +153,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
     localStorage.removeItem(AUTH_TOKEN_KEY);
     setUser(null);
-    setWishlistProducts([]);
   }, []);
 
   return (
@@ -202,14 +162,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         authLoading,
         config,
         categories,
-        wishlistIds,
-        wishlistProducts,
         quickViewProduct,
         setQuickViewProduct,
+        theme,
+        setTheme,
+        toggleTheme,
         showToast,
-        refreshWishlist,
         refreshConfig,
-        toggleWishlist,
         loginUser,
         logoutUser,
       }}

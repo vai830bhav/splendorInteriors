@@ -1,18 +1,21 @@
 import { useState } from 'react';
 import { MessageCircle, X, ExternalLink } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { buildWhatsAppUrl } from '../lib/format';
+import {
+  buildWhatsAppUrl,
+  DEFAULT_WHATSAPP_MESSAGE,
+  DEFAULT_WHATSAPP_NUMBER,
+} from '../lib/format';
 
 export function WhatsAppFloatButton() {
   const { config } = useStore();
   const [open, setOpen] = useState(false);
 
-  const primaryPhone = config?.primaryWhatsappNumber || '8341162234';
+  const primaryPhone = config?.primaryWhatsappNumber || DEFAULT_WHATSAPP_NUMBER;
   const primaryName = config?.primaryWhatsappName || 'Chinni';
   const contacts = config?.contacts || [
     { name: 'Chinni', phone: '8341162234', role: 'Design & Sales Lead' },
     { name: 'Sudhakar', phone: '9866237360', role: 'Furniture & Custom Orders' },
-    { name: 'Manohar', phone: '9491115400', role: 'Interior Projects & Delivery' },
   ];
 
   return (
@@ -38,15 +41,12 @@ export function WhatsAppFloatButton() {
 
           <div className="p-4 space-y-2.5 text-sm">
             <a
-              href={buildWhatsAppUrl(
-                primaryPhone,
-                'Hello Splendor Interiors! I would like to enquire about furniture pricing and availability.'
-              )}
+              href={buildWhatsAppUrl(primaryPhone, DEFAULT_WHATSAPP_MESSAGE)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-between p-3 rounded-xl bg-[#FAF7F2] hover:bg-[#EFE9DF] border border-[#E3D9C8] text-[#2C1E16] font-medium"
             >
-              <span>Ask About Furniture / Pricing</span>
+              <span>Ask About Interior Designs &amp; Products</span>
               <ExternalLink className="w-4 h-4 text-[#1E6E43]" />
             </a>
 

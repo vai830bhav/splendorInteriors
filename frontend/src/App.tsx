@@ -4,7 +4,6 @@ import { Layout } from './components/Layout';
 import { HomePage } from './pages/HomePage';
 import { ShopPage } from './pages/ShopPage';
 import { ProductDetailsPage } from './pages/ProductDetailsPage';
-import { WishlistPage } from './pages/WishlistPage';
 import { AccountPage, LoginPage, RegisterPage } from './pages/AuthPages';
 import {
   AboutPage,
@@ -37,7 +36,6 @@ export function App() {
             <Route path="/category/:slug" element={<ShopPage mode="category" />} />
             <Route path="/search" element={<ShopPage mode="search" />} />
             <Route path="/product/:slug" element={<ProductDetailsPage />} />
-            <Route path="/wishlist" element={<WishlistPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/account" element={<AccountPage />} />

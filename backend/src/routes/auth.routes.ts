@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
+import { OAuth2Client } from 'google-auth-library';
 import { z } from 'zod';
 import { AddressModel, UserModel } from '../models/index.js';
 import { env } from '../config/env.js';
@@ -20,6 +21,12 @@ const loginSchema = z.object({
   email: z.string().trim().email(),
   password: z.string().min(1),
 });
+
+const googleLoginSchema = z.object({
+  credential: z.string().trim().min(10, 'Google credential token is required.'),
+});
+
+const googleClient = new OAuth2Client();
 
 const addressSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
@@ -142,6 +149,86 @@ router.post(
     const valid = await user.comparePassword(data.password);
     if (!valid) {
       throw new AppError('Invalid admin credentials.', 401, 'INVALID_CREDENTIALS');
+    }
+
+    const token = signAuthToken({ userId: user.id, role: user.role, email: user.email });
+    setAuthCookie(res, token);
+
+    res.json({
+      success: true,
+      token,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+      },
+    });
+  })
+);
+
+router.get('/google/status', (_req, res) => {
+  res.json({
+    success: true,
+    configured: Boolean(env.googleClientId),
+    clientId: env.googleClientId || null,
+  });
+});
+
+router.post(
+  '/google',
+  authLimiter,
+  asyncHandler(async (req, res) => {
+    if (!env.googleClientId) {
+      throw new AppError(
+        'Google Sign-In is not configured on the server. Set GOOGLE_CLIENT_ID in backend environment variables.',
+        503,
+        'GOOGLE_OAUTH_NOT_CONFIGURED'
+      );
+    }
+
+    const { credential } = googleLoginSchema.parse(req.body);
+    let payload: import('google-auth-library').TokenPayload | undefined;
+    try {
+      const ticket = await googleClient.verifyIdToken({
+        idToken: credential,
+        audience: env.googleClientId,
+      });
+      payload = ticket.getPayload();
+    } catch {
+      throw new AppError('Invalid or expired Google sign-in token.', 401, 'INVALID_GOOGLE_TOKEN');
+    }
+
+    if (!payload?.email || !payload.email_verified) {
+      throw new AppError(
+        'Google account email must be verified before signing in.',
+        401,
+        'GOOGLE_EMAIL_UNVERIFIED'
+      );
+    }
+
+    const email = payload.email.toLowerCase();
+    let user = await UserModel.findOne({ email });
+
+    if (!user) {
+      user = await UserModel.create({
+        name: payload.name?.trim() || email.split('@')[0],
+        email,
+        phone: null,
+        passwordHash: null,
+        googleId: payload.sub,
+        authProvider: 'GOOGLE',
+        role: 'CUSTOMER',
+      });
+    } else {
+      if (!user.isActive) {
+        throw new AppError('This account is inactive.', 401, 'ACCOUNT_INACTIVE');
+      }
+      if (!user.googleId && payload.sub) {
+        user.googleId = payload.sub;
+        await user.save();
+      }
     }
 
     const token = signAuthToken({ userId: user.id, role: user.role, email: user.email });

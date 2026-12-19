@@ -51,6 +51,7 @@ export const env = {
   jwtSecret: jwtSecret || 'dev-only-insecure-secret-replace-before-production',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   cookieSecret: process.env.COOKIE_SECRET || 'dev-cookie-secret-replace',
+  googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() || '',
   cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME?.trim() || '',
   cloudinaryApiKey: process.env.CLOUDINARY_API_KEY?.trim() || '',
   cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET?.trim() || '',

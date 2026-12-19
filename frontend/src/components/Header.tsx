@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Heart,
   Menu,
+  Moon,
   Search,
+  Sun,
   User,
   X,
   ChevronDown,
@@ -12,10 +13,16 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { buildWhatsAppUrl } from '../lib/format';
+import {
+  buildWhatsAppUrl,
+  DEFAULT_WHATSAPP_MESSAGE,
+  DEFAULT_WHATSAPP_NUMBER,
+  SHOP_MAPS_URL,
+  UPDATED_LOGO_URL,
+} from '../lib/format';
 
 export function Header() {
-  const { config, categories, wishlistIds, user, logoutUser } = useStore();
+  const { config, categories, user, logoutUser, theme, toggleTheme } = useStore();
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [catDropdownOpen, setCatDropdownOpen] = useState(false);
@@ -32,8 +39,7 @@ export function Header() {
     setMobileMenuOpen(false);
   };
 
-  const wishlistCount = wishlistIds.length;
-  const primaryPhone = config?.primaryWhatsappNumber || '8341162234';
+  const primaryPhone = config?.primaryWhatsappNumber || DEFAULT_WHATSAPP_NUMBER;
   const primaryName = config?.primaryWhatsappName || 'Chinni';
 
   return (
@@ -42,13 +48,18 @@ export function Header() {
       <div className="bg-[#2C1E16] text-[#FAF7F2] text-xs py-2 px-4">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <p className="tracking-wide text-center sm:text-left flex-1">
-            {config?.announcementText}
+            {config?.announcementText || 'Complimentary Interior Consultation in Rajamahendravaram'}
           </p>
           <div className="hidden md:flex items-center gap-4 text-[#E3D9C8]">
-            <span className="inline-flex items-center gap-1">
+            <a
+              href={SHOP_MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 hover:text-[#B5945B] transition-colors"
+            >
               <MapPin className="w-3.5 h-3.5 text-[#B5945B]" />
               Morampudi, Rajamahendravaram
-            </span>
+            </a>
             <a
               href={`tel:${primaryPhone}`}
               className="inline-flex items-center gap-1 hover:text-[#B5945B] transition-colors"
@@ -74,15 +85,15 @@ export function Header() {
           </button>
 
           <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 rounded-xl bg-white border border-[#E3D9C8] shadow-xs p-0.5 flex items-center justify-center overflow-hidden group-hover:border-[#B5945B] transition-colors shrink-0">
+            <div className="splendor-logo-frame w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 rounded-xl bg-white border border-[#E3D9C8] shadow-xs p-0.5 flex items-center justify-center overflow-hidden group-hover:border-[#B5945B] transition-colors shrink-0">
               <img
-                src="/images/Logo.jpeg"
+                src={UPDATED_LOGO_URL}
                 alt="Splendor Interiors — For Beautiful Living Ideas"
                 className="w-full h-full object-contain"
               />
             </div>
             <div>
-              <span className="font-display text-lg sm:text-xl lg:text-2xl font-semibold tracking-tight text-[#2C1E16] block leading-none whitespace-nowrap">
+              <span className="font-display text-base sm:text-xl lg:text-2xl font-semibold tracking-tight text-[#2C1E16] block leading-none whitespace-nowrap">
                 Splendor Interiors
               </span>
               <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-[#6E6259] block mt-0.5 whitespace-nowrap">
@@ -156,24 +167,23 @@ export function Header() {
             </Link>
           )}
 
-          <Link
-            to="/wishlist"
-            className="relative p-2.5 rounded-full hover:bg-[#EFE9DF] text-[#2C1E16] transition-colors"
-            aria-label="Saved Wishlist"
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-full border border-[#D8CDBE] bg-white hover:bg-[#EFE9DF] text-[#2C1E16] text-xs font-medium transition-colors"
           >
-            <Heart className="w-5 h-5" />
-            {wishlistCount > 0 && (
-              <span className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#B5945B] text-white text-[10px] font-bold flex items-center justify-center">
-                {wishlistCount}
-              </span>
+            {theme === 'dark' ? (
+              <Sun className="w-4 h-4 text-[#B5945B]" />
+            ) : (
+              <Moon className="w-4 h-4 text-[#4A3528]" />
             )}
-          </Link>
+            <span className="hidden xl:inline">{theme === 'dark' ? 'Light' : 'Dark'}</span>
+          </button>
 
           <a
-            href={buildWhatsAppUrl(
-              primaryPhone,
-              'Hello Splendor Interiors! I would like to enquire about your furniture & interior collections.'
-            )}
+            href={buildWhatsAppUrl(primaryPhone, DEFAULT_WHATSAPP_MESSAGE)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#1E6E43] text-white hover:bg-[#165533] transition-colors text-xs font-semibold"
@@ -266,6 +276,31 @@ export function Header() {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden bg-white border-t border-[#E3D9C8] px-4 py-4 space-y-4 max-h-[80vh] overflow-y-auto">
+          <div className="flex items-center justify-between pb-2 border-b border-[#EFE9DF]">
+            <Link
+              to="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2.5"
+            >
+              <div className="splendor-logo-frame w-11 h-11 rounded-lg bg-white border border-[#E3D9C8] p-0.5 flex items-center justify-center overflow-hidden shrink-0">
+                <img
+                  src={UPDATED_LOGO_URL}
+                  alt="Splendor Interiors"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <span className="font-display text-lg font-semibold text-[#2C1E16]">
+                Splendor Interiors
+              </span>
+            </Link>
+            <a
+              href={`tel:${primaryPhone}`}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#94743D]"
+            >
+              <Phone className="w-3.5 h-3.5" /> {primaryPhone}
+            </a>
+          </div>
+
           <form onSubmit={handleSearch} className="relative">
             <input
               type="search"
@@ -315,9 +350,16 @@ export function Header() {
             <Link
               to="/contact"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-lg bg-[#FAF7F2] col-span-2 text-center font-medium"
+              className="px-3 py-2 rounded-lg bg-[#FAF7F2] font-medium"
             >
               Contact Us
+            </Link>
+            <Link
+              to={user ? (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN' ? '/admin/dashboard' : '/account') : '/login'}
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3 py-2 rounded-lg bg-[#EFE9DF] font-semibold text-[#2C1E16]"
+            >
+              {user ? 'My Account' : 'Sign In / Google'}
             </Link>
           </div>
 

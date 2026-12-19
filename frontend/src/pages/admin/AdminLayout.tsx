@@ -6,15 +6,18 @@ import {
   LayoutDashboard,
   LogOut,
   MessageSquare,
+  Moon,
   Package,
   Settings,
   ShieldCheck,
+  Sun,
   Users,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { UPDATED_LOGO_URL } from '../../lib/format';
 
 export function AdminLayout() {
-  const { user, authLoading, logoutUser } = useStore();
+  const { user, authLoading, logoutUser, theme, toggleTheme } = useStore();
   const location = useLocation();
 
   if (authLoading) {
@@ -48,9 +51,9 @@ export function AdminLayout() {
         <div>
           <div className="p-6 border-b border-[#352A22]">
             <Link to="/admin/dashboard" className="flex items-center gap-2.5 group">
-              <div className="w-10 h-10 rounded-lg bg-white border border-[#B5945B]/50 p-0.5 flex items-center justify-center overflow-hidden shrink-0">
+              <div className="splendor-logo-frame w-10 h-10 rounded-lg bg-white border border-[#B5945B]/50 p-0.5 flex items-center justify-center overflow-hidden shrink-0">
                 <img
-                  src="/images/Logo.jpeg"
+                  src={UPDATED_LOGO_URL}
                   alt="Splendor Interiors"
                   className="w-full h-full object-contain"
                 />
@@ -114,6 +117,19 @@ export function AdminLayout() {
             {currentNav?.label || 'Admin Workspace'}
           </p>
           <div className="flex items-center gap-2 text-xs text-[#2C1E16]">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[#D8CDBE] bg-[#FAF7F2] hover:bg-[#EFE9DF] text-[#2C1E16] font-medium mr-1"
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-3.5 h-3.5 text-[#B5945B]" />
+              ) : (
+                <Moon className="w-3.5 h-3.5 text-[#4A3528]" />
+              )}
+              <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+            </button>
             <ShieldCheck className="w-4 h-4 text-[#B5945B]" />
             <span className="font-semibold">{user.name}</span>
             <span className="px-2 py-0.5 rounded-full bg-[#FAF7F2] border border-[#E3D9C8] text-[10px] font-semibold">

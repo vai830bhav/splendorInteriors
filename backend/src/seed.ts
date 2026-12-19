@@ -10,109 +10,9 @@ import {
   UserModel,
 } from './models/index.js';
 import { DEFAULT_STORE_SETTINGS } from './services/settings.service.js';
+import { CANONICAL_CATEGORIES, CANONICAL_CATEGORY_SLUGS } from './config/catalogCategories.js';
 
-const CATEGORIES = [
-  {
-    name: 'Sofas & Seating',
-    slug: 'sofas-seating',
-    description:
-      'Handcrafted fabric, boucle, and solid teak sofas, sectionals, and accent lounge chairs.',
-    imageUrl: '/images/hero-living.jpg',
-    displayOrder: 1,
-  },
-  {
-    name: 'Beds & Bedroom Furniture',
-    slug: 'beds-bedroom-furniture',
-    description:
-      'King and queen platform beds, hydraulic storage beds, and solid wood bedside tables.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1000&q=80',
-    displayOrder: 2,
-  },
-  {
-    name: 'Wardrobes',
-    slug: 'wardrobes',
-    description:
-      'Sliding and hinged wardrobes crafted with soft-close hardware and warm wood veneers.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=900&q=80',
-    displayOrder: 3,
-  },
-  {
-    name: 'Dining Tables & Chairs',
-    slug: 'dining-tables-chairs',
-    description:
-      '4, 6, and 8-seater marble and solid teak dining sets engineered for family gatherings.',
-    imageUrl: '/images/dining-teak.jpg',
-    displayOrder: 4,
-  },
-  {
-    name: 'TV Units',
-    slug: 'tv-units',
-    description:
-      'Floating and floor-standing media consoles with concealed cable routing and fluted shutters.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1615874959474-d609969a20ed?auto=format&fit=crop&w=900&q=80',
-    displayOrder: 5,
-  },
-  {
-    name: 'Coffee Tables',
-    slug: 'coffee-tables',
-    description: 'Travertine, solid walnut, and brass-accented center tables and nesting sets.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?auto=format&fit=crop&w=900&q=80',
-    displayOrder: 6,
-  },
-  {
-    name: 'Office Furniture',
-    slug: 'office-furniture',
-    description:
-      'Executive study desks, ergonomic seating, and library bookshelves for productive home offices.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=900&q=80',
-    displayOrder: 7,
-  },
-  {
-    name: 'Home Decor',
-    slug: 'home-decor',
-    description: 'Sculptural mirrors, ceramic vases, wall art, and brass tabletop accents.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=80',
-    displayOrder: 8,
-  },
-  {
-    name: 'Curtains & Furnishings',
-    slug: 'curtains-furnishings',
-    description: 'Blackout linen drapes, sheer panels, handwoven rugs, and textured cushion sets.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80',
-    displayOrder: 9,
-  },
-  {
-    name: 'Lighting',
-    slug: 'lighting',
-    description: 'Warm brass chandeliers, linen floor lamps, and architectural wall sconces.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=80',
-    displayOrder: 10,
-  },
-  {
-    name: 'Modular Kitchen',
-    slug: 'modular-kitchen',
-    description: 'Custom L-shaped, parallel, and island modular kitchens with German hardware.',
-    imageUrl: '/images/modular-kitchen.jpg',
-    displayOrder: 11,
-  },
-  {
-    name: 'Interior Design Services',
-    slug: 'interior-design-services',
-    description:
-      'Turnkey 2BHK, 3BHK, villa, and showroom interior design packages in Rajamahendravaram.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=900&q=80',
-    displayOrder: 12,
-  },
-];
+const CATEGORIES = CANONICAL_CATEGORIES;
 
 const PRODUCTS = [
   {
@@ -588,7 +488,7 @@ const PRODUCTS = [
     name: 'Bespoke L-Shape Matte Cream & Walnut Modular Kitchen',
     slug: 'bespoke-l-shape-modular-kitchen',
     sku: 'SI-KIT-001',
-    categorySlug: 'modular-kitchen',
+    categorySlug: 'modular-kitchens',
     shortDescription:
       'Turnkey marine-ply modular kitchen with anti-fingerprint acrylic shutters and soft-close baskets.',
     description:
@@ -623,7 +523,7 @@ const PRODUCTS = [
     shortDescription:
       'End-to-end 3D design, false ceiling, wardrobes, modular kitchen, TV unit, and furniture styling.',
     description:
-      'Booking deposit / starter design package for homes in Rajamahendravaram, Kakinada, and across Andhra Pradesh. Includes on-site laser measurement, personalized moodboards, photorealistic 3D renders, material selection with Chinni, Sudhakar & Manohar, and transparent milestone execution.',
+      'Booking deposit / starter design package for homes in Rajamahendravaram, Kakinada, and across Andhra Pradesh. Includes on-site laser measurement, personalized moodboards, photorealistic 3D renders, material selection with Chinni & Sudhakar, and transparent milestone execution.',
     basePrice: 15000,
     compareAtPrice: null,
     material: 'Design Consultation, 3D Visualization & Site Measurement',
@@ -644,6 +544,141 @@ const PRODUCTS = [
     variants: [
       { sku: 'SI-INT-001-VISIT', colorName: 'Design Retainer', colorHex: '#B5945B', size: 'Site Visit + 3D Concept', finish: 'Full Home Scope', price: 15000, stock: 20 },
     ],
+  },
+  {
+    name: 'Kashi Teakwood Backlit Pooja Mandir Unit',
+    slug: 'kashi-teakwood-backlit-pooja-mandir-unit',
+    sku: 'SI-POO-001',
+    categorySlug: 'pooja-units',
+    shortDescription:
+      'CNC-carved jaali mandir unit in seasoned teak finish with warm LED cove and brass bell detailing.',
+    description:
+      'Crafted for serene Indian prayer rooms, featuring backlit om/lotus jaali panels, drawer storage for pooja essentials, pull-out diya tray, and durable PU matte teak polish.',
+    basePrice: 38500,
+    compareAtPrice: null,
+    material: 'BWR Marine Ply, Teak Veneer & Brass Hardware',
+    dimensions: '120 cm (W) x 45 cm (D) x 210 cm (H)',
+    finish: 'Royal Natural Teak Matte',
+    warranty: '5 Years Carpentry Warranty',
+    deliveryDays: '10 - 14 business days',
+    isCustomizable: true,
+    isFeatured: true,
+    isBestSeller: false,
+    isNewArrival: true,
+    popularityScore: 90,
+    stock: 6,
+    images: [
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
+    ],
+    variants: [],
+  },
+  {
+    name: 'Aurelia Halo Backlit Vanity & Dressing Unit',
+    slug: 'aurelia-halo-backlit-vanity-dressing-unit',
+    sku: 'SI-DRS-001',
+    categorySlug: 'dressing-units',
+    shortDescription:
+      'Full-length backlit dressing mirror unit with concealed jewelry shelves and soft-close drawers.',
+    description:
+      'Designed to pair effortlessly with custom wardrobes, offering hidden behind-mirror shelving, velvet-lined accessory drawers, and warm touch-sensor halo lighting.',
+    basePrice: 29500,
+    compareAtPrice: null,
+    material: 'HDHMR / Marine Ply & Fluted Laminate',
+    dimensions: '90 cm (W) x 40 cm (D) x 210 cm (H)',
+    finish: 'Warm Beige & Champagne Gold',
+    warranty: '5 Years Warranty',
+    deliveryDays: '8 - 12 business days',
+    isCustomizable: true,
+    isFeatured: false,
+    isBestSeller: false,
+    isNewArrival: true,
+    popularityScore: 86,
+    stock: 8,
+    images: [
+      'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=900&q=80',
+    ],
+    variants: [],
+  },
+  {
+    name: 'Morampudi Foyer Bench & Ventilated Shoe Rack',
+    slug: 'morampudi-foyer-bench-ventilated-shoe-rack',
+    sku: 'SI-SHO-001',
+    categorySlug: 'shoe-racks',
+    shortDescription:
+      'Dual-compartment entryway shoe cabinet with upholstered seating bench and key console.',
+    description:
+      'Built for tidy Indian foyers, accommodating 18–24 pairs with slatted ventilation shutters, cushioned linen seating top, and umbrella/umbrella-stand bay.',
+    basePrice: 22900,
+    compareAtPrice: null,
+    material: 'BWR Plywood, Oak Laminate & Performance Linen Bench',
+    dimensions: '135 cm (W) x 38 cm (D) x 110 cm (H)',
+    finish: 'Natural Oak & Espresso Trim',
+    warranty: '5 Years Warranty',
+    deliveryDays: '7 - 10 business days',
+    isCustomizable: true,
+    isFeatured: false,
+    isBestSeller: true,
+    isNewArrival: true,
+    popularityScore: 84,
+    stock: 10,
+    images: [
+      'https://images.unsplash.com/photo-1558997519-83ea9252edf8?auto=format&fit=crop&w=900&q=80',
+    ],
+    variants: [],
+  },
+  {
+    name: 'Godavari Glass & Walnut Crockery Display Unit',
+    slug: 'godavari-glass-walnut-crockery-display-unit',
+    sku: 'SI-CRK-001',
+    categorySlug: 'crockery-units',
+    shortDescription:
+      'Floor-to-ceiling dining crockery unit with fluted tinted glass doors and warm shelf lights.',
+    description:
+      'Custom dining storage combining open serveware counter, soft-close cutlery drawers, and anodized aluminium-framed tinted glass display shutters.',
+    basePrice: 48900,
+    compareAtPrice: null,
+    material: 'BWR Marine Ply, Walnut Veneer & Tinted Toughened Glass',
+    dimensions: '150 cm (W) x 45 cm (D) x 215 cm (H)',
+    finish: 'Rich Walnut & Brushed Bronze',
+    warranty: '7 Years Modular Warranty',
+    deliveryDays: '12 - 16 business days',
+    isCustomizable: true,
+    isFeatured: true,
+    isBestSeller: false,
+    isNewArrival: true,
+    popularityScore: 88,
+    stock: 5,
+    images: [
+      'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=900&q=80',
+    ],
+    variants: [],
+  },
+  {
+    name: 'Executive Office & Retail Commercial Interior Fit-Out',
+    slug: 'executive-office-retail-commercial-interior',
+    sku: 'SI-COM-001',
+    categorySlug: 'commercial-spaces',
+    shortDescription:
+      'Turnkey reception counters, acoustic workstations, and bespoke retail display panelling.',
+    description:
+      'Custom commercial interior execution for offices, clinics, boutiques, and showrooms across Rajamahendravaram & East Godavari. Includes 3D layouts, custom millwork, and lighting coordination.',
+    basePrice: 125000,
+    compareAtPrice: null,
+    material: 'Commercial Grade Ply, Stone Laminate & Acoustic Panelling',
+    dimensions: 'Custom Commercial Floorplate',
+    finish: 'Architectural Walnut & Matte Charcoal',
+    warranty: '5 Years Commercial Woodwork Warranty',
+    deliveryDays: '15 - 28 days (Custom Execution)',
+    isCustomizable: true,
+    isFeatured: false,
+    isBestSeller: false,
+    isNewArrival: true,
+    popularityScore: 82,
+    stock: 10,
+    images: [
+      'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80',
+    ],
+    variants: [],
   },
 ];
 
@@ -681,7 +716,7 @@ async function seed() {
     );
   }
 
-  // 3. Categories (idempotent)
+  // 3. Categories (upsert the 8 canonical categories and deactivate older non-listed ones without deleting)
   const categoryMap = new Map<string, string>();
   for (const cat of CATEGORIES) {
     const saved = await CategoryModel.findOneAndUpdate(
@@ -700,6 +735,10 @@ async function seed() {
     );
     categoryMap.set(cat.slug, saved.id);
   }
+  await CategoryModel.updateMany(
+    { slug: { $nin: CANONICAL_CATEGORY_SLUGS } },
+    { $set: { isActive: false } }
+  );
 
   // 4. Demo Products (idempotent by slug)
   for (const item of PRODUCTS) {
@@ -780,30 +819,30 @@ async function seed() {
         isActive: true,
       },
       {
-        title: 'Handcrafted Solid Teak Dining & Bedroom Suites',
-        subtitle: 'Visit our Morampudi showroom or request custom finishes on WhatsApp.',
-        ctaText: 'Explore Dining',
-        ctaLink: '/category/dining-tables-chairs',
+        title: 'Custom Wardrobes, TV Units & Crockery Showcases',
+        subtitle: 'Visit our Morampudi showroom or enquire directly on WhatsApp (8341162234).',
+        ctaText: 'Explore Wardrobes',
+        ctaLink: '/category/wardrobes',
         imageUrl: '/images/dining-teak.jpg',
         placement: 'PROMO_SECONDARY',
         sortOrder: 1,
         isActive: true,
       },
       {
-        title: 'Warm Neutral Living Room Sanctuary',
-        subtitle: 'Layered boucle seating, honed travertine, and muted brass accents.',
-        ctaText: 'View Living Collection',
-        ctaLink: '/category/sofas-seating',
-        imageUrl: '/images/hero-living.jpg',
+        title: 'Signature Modular Kitchen Craftsmanship',
+        subtitle: 'Marine-grade cabinetry balanced with quartz counters and soft-close storage.',
+        ctaText: 'View Modular Kitchens',
+        ctaLink: '/category/modular-kitchens',
+        imageUrl: '/images/modular-kitchen.jpg',
         placement: 'INSPIRATION',
         sortOrder: 1,
         isActive: true,
       },
       {
-        title: 'Serene Master Bedroom Retreat',
-        subtitle: 'Upholstered teak beds with soft linen textures and warm ambient sconces.',
-        ctaText: 'View Bedroom Collection',
-        ctaLink: '/category/beds-bedroom-furniture',
+        title: 'Serene Wardrobes & Dressing Sanctuaries',
+        subtitle: 'Tailored bedroom storage, backlit mirrors, and warm timber veneers.',
+        ctaText: 'View Dressing Units',
+        ctaLink: '/category/dressing-units',
         imageUrl:
           'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1000&q=80',
         placement: 'INSPIRATION',
@@ -811,11 +850,11 @@ async function seed() {
         isActive: true,
       },
       {
-        title: 'Architectural Kitchen & Dining Flow',
-        subtitle: 'Warm wood cabinetry balanced with clean stone surfaces.',
-        ctaText: 'Explore Modular Kitchens',
-        ctaLink: '/category/modular-kitchen',
-        imageUrl: '/images/modular-kitchen.jpg',
+        title: 'Architectural Living TV & Crockery Units',
+        subtitle: 'Fluted console styling, warm ambient lighting, and dining cabinetry.',
+        ctaText: 'Explore TV Units',
+        ctaLink: '/category/tv-units',
+        imageUrl: '/images/hero-living.jpg',
         placement: 'INSPIRATION',
         sortOrder: 3,
         isActive: true,

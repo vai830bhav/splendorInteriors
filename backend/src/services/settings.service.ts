@@ -5,21 +5,19 @@ export const DEFAULT_STORE_SETTINGS: Record<string, string> = {
   businessName: 'Splendor Interiors',
   businessAddress:
     '89-25-31/3, Beside SBI, Sai Nagar, Morampudi, Rajamahendravaram, Andhra Pradesh, India.',
-  instagramHandle: 'splendor_interior_rjy',
-  instagramUrl: 'https://www.instagram.com/splendor_interior_rjy/',
+  instagramHandle: 'splendor_interiors_rjy',
+  instagramUrl: 'https://www.instagram.com/splendor_interiors_rjy/',
   primaryWhatsappName: 'Chinni',
   primaryWhatsappNumber: '8341162234',
   contactsJson: JSON.stringify([
     { name: 'Chinni', phone: '8341162234', role: 'Design & Sales Lead' },
     { name: 'Sudhakar', phone: '9866237360', role: 'Furniture & Custom Orders' },
-    { name: 'Manohar', phone: '9491115400', role: 'Interior Projects & Delivery' },
   ]),
   businessHoursJson: JSON.stringify([
-    { day: 'Monday - Saturday', hours: '10:00 AM - 8:30 PM' },
-    { day: 'Sunday', hours: '11:00 AM - 6:00 PM' },
+    { day: 'Monday – Saturday', hours: '9:30 AM – 7:00 PM' },
+    { day: 'Sunday', hours: 'Closed' },
   ]),
-  announcementText:
-    'Visit Our Morampudi Showroom in Rajamahendravaram · Call or WhatsApp 8341162234 for Custom Quotes',
+  announcementText: 'Complimentary Interior Consultation in Rajamahendravaram',
   heroHeadline: 'Transform Your House Into Your Dream Home',
   heroSubtitle:
     'Discover elegant furniture and beautiful interiors crafted for your lifestyle.',
@@ -54,6 +52,45 @@ export async function getAllSettingsMap(): Promise<Record<string, string>> {
   const rows = await StoreSettingModel.find().lean();
   const map: Record<string, string> = { ...DEFAULT_STORE_SETTINGS };
   for (const row of rows) {
+    // Ensure legacy Manohar/9491115400 primary contact switches to Chinni (8341162234)
+    if (row.key === 'primaryWhatsappNumber' && row.value === '9491115400') {
+      continue;
+    }
+    if (row.key === 'primaryWhatsappName' && row.value === 'Manohar') {
+      continue;
+    }
+    if (row.key === 'contactsJson') {
+      const parsed = safeJsonParse<Array<{ name: string; phone: string; role: string }>>(row.value, []);
+      const filtered = parsed.filter(
+        (c) => c.phone !== '9491115400' && c.name.toLowerCase() !== 'manohar'
+      );
+      if (filtered.length > 0) {
+        map[row.key] = JSON.stringify(filtered);
+      }
+      continue;
+    }
+    if (row.key === 'instagramHandle' && row.value === 'splendor_interior_rjy') {
+      continue;
+    }
+    if (row.key === 'instagramUrl' && row.value.includes('splendor_interior_rjy')) {
+      continue;
+    }
+    if (
+      row.key === 'announcementText' &&
+      (row.value.includes('Free Delivery') ||
+        row.value.includes('25,000') ||
+        row.value.includes('9491115400') ||
+        row.value.includes('8341162234'))
+    ) {
+      map[row.key] = DEFAULT_STORE_SETTINGS.announcementText;
+      continue;
+    }
+    if (
+      row.key === 'businessHoursJson' &&
+      (row.value.includes('10:00 AM - 8:30 PM') || row.value.includes('11:00 AM - 6:00 PM'))
+    ) {
+      continue;
+    }
     map[row.key] = row.value;
   }
   return map;

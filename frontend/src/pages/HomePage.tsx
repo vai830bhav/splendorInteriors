@@ -16,7 +16,15 @@ import {
 import { api, getApiErrorMessage } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import { useSEO } from '../hooks/useSEO';
-import { buildWhatsAppUrl, onImageErrorFallback } from '../lib/format';
+import {
+  buildWhatsAppUrl,
+  DEFAULT_WHATSAPP_MESSAGE,
+  DEFAULT_WHATSAPP_NUMBER,
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
+  onImageErrorFallback,
+  SHOP_MAPS_URL,
+} from '../lib/format';
 import type { HomepageBanner, Product } from '../types';
 import { ProductCard } from '../components/ProductCard';
 
@@ -130,6 +138,18 @@ export function HomePage() {
               >
                 Book Design Consultation
               </Link>
+
+              <a
+                href={buildWhatsAppUrl(
+                  config?.primaryWhatsappNumber || DEFAULT_WHATSAPP_NUMBER,
+                  DEFAULT_WHATSAPP_MESSAGE
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#1E6E43] text-white font-semibold text-sm hover:bg-[#165533] transition-colors shadow-lg"
+              >
+                <MessageCircle className="w-4 h-4" /> WhatsApp Enquiry
+              </a>
             </div>
           </div>
         </div>
@@ -289,10 +309,10 @@ export function HomePage() {
                   'Visit our Morampudi showroom or request custom finishes on WhatsApp.'}
               </p>
               <Link
-                to={promoSecondary?.ctaLink || '/category/dining-tables-chairs'}
+                to={promoSecondary?.ctaLink || '/category/wardrobes'}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#1F1A17] text-xs font-semibold hover:bg-[#B5945B] transition-colors"
               >
-                {promoSecondary?.ctaText || 'Explore Dining'} <ArrowRight className="w-3.5 h-3.5" />
+                {promoSecondary?.ctaText || 'Explore Wardrobes'} <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>
@@ -375,27 +395,27 @@ export function HomePage() {
             : [
                 {
                   id: 1,
-                  title: 'Warm Neutral Living Room Sanctuary',
-                  subtitle: 'Layered boucle seating, honed travertine, and muted brass accents.',
-                  ctaText: 'View Living Collection',
-                  ctaLink: '/category/sofas-seating',
+                  title: 'Architectural TV Units & Living Showcases',
+                  subtitle: 'Fluted console styling, ambient cove lighting, and concealed wiring.',
+                  ctaText: 'View TV Units',
+                  ctaLink: '/category/tv-units',
                   imageUrl: '/images/hero-living.jpg',
                 },
                 {
                   id: 2,
-                  title: 'Serene Master Bedroom Retreat',
-                  subtitle: 'Upholstered teak beds with soft linen textures.',
-                  ctaText: 'View Bedroom Collection',
-                  ctaLink: '/category/beds-bedroom-furniture',
+                  title: 'Serene Wardrobes & Dressing Units',
+                  subtitle: 'Tailored sliding wardrobes paired with backlit vanity mirrors.',
+                  ctaText: 'View Wardrobes',
+                  ctaLink: '/category/wardrobes',
                   imageUrl:
                     'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1000&q=80',
                 },
                 {
                   id: 3,
-                  title: 'Architectural Kitchen & Dining Flow',
-                  subtitle: 'Warm wood cabinetry balanced with clean stone surfaces.',
+                  title: 'Bespoke Modular Kitchens',
+                  subtitle: 'Warm wood cabinetry balanced with durable stone worktops.',
                   ctaText: 'Explore Modular Kitchens',
-                  ctaLink: '/category/modular-kitchen',
+                  ctaLink: '/category/modular-kitchens',
                   imageUrl: '/images/modular-kitchen.jpg',
                 },
               ]
@@ -460,7 +480,7 @@ export function HomePage() {
               {
                 icon: ShieldCheck,
                 title: 'Transparent Pricing',
-                desc: 'Direct showroom guidance from Chinni, Sudhakar & Manohar with up to 10-year modular warranty.',
+                desc: 'Direct showroom guidance from Chinni & Sudhakar with up to 10-year modular warranty.',
               },
             ].map((pillar) => (
               <div
@@ -519,11 +539,19 @@ export function HomePage() {
                 Follow Our Studio
               </p>
               <h2 className="font-display text-3xl font-semibold text-[#1F1A17] mt-1">
-                @{config?.instagramHandle || 'splendor_interior_rjy'} on Instagram
+                <a
+                  href={config?.instagramUrl || INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#94743D] transition-colors inline-flex items-center gap-2"
+                >
+                  @{config?.instagramHandle || INSTAGRAM_HANDLE}
+                </a>{' '}
+                on Instagram
               </h2>
             </div>
             <a
-              href={config?.instagramUrl || 'https://www.instagram.com/splendor_interior_rjy/'}
+              href={config?.instagramUrl || INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2C1E16] text-white text-xs font-semibold hover:bg-[#B5945B] hover:text-[#1F1A17] transition-colors"
@@ -541,7 +569,7 @@ export function HomePage() {
             ].map((img, idx) => (
               <a
                 key={idx}
-                href={config?.instagramUrl || 'https://www.instagram.com/splendor_interior_rjy/'}
+                href={config?.instagramUrl || INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group relative aspect-square rounded-2xl overflow-hidden bg-[#EFE9DF]"
@@ -573,16 +601,21 @@ export function HomePage() {
               <h2 className="font-display text-3xl font-semibold text-[#1F1A17]">
                 Experience Materials &amp; Finishes In Person
               </h2>
-              <p className="text-sm text-[#4A3528] flex items-start gap-2 pt-1">
+              <a
+                href={SHOP_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-[#4A3528] hover:text-[#94743D] flex items-start gap-2 pt-1 transition-colors"
+              >
                 <MapPin className="w-4 h-4 text-[#B5945B] shrink-0 mt-0.5" />
                 <span>
                   {config?.businessAddress ||
                     '89-25-31/3, Beside SBI, Sai Nagar, Morampudi, Rajamahendravaram, Andhra Pradesh, India.'}
                 </span>
-              </p>
+              </a>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {(config?.contacts || []).map((c) => (
                 <a
                   key={c.phone}
@@ -599,22 +632,30 @@ export function HomePage() {
             </div>
 
             <div className="flex flex-wrap gap-3">
+              <a
+                href={SHOP_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full bg-[#2C1E16] text-white text-xs font-semibold hover:bg-[#4A3528] transition-colors"
+              >
+                <MapPin className="w-4 h-4 text-[#B5945B]" /> Get Directions
+              </a>
               <Link
                 to="/contact"
-                className="px-6 py-3 rounded-full bg-[#2C1E16] text-white text-xs font-semibold hover:bg-[#4A3528] transition-colors"
+                className="px-6 py-3 rounded-full border border-[#D8CDBE] text-[#2C1E16] text-xs font-semibold hover:bg-[#FAF7F2] transition-colors"
               >
-                Get Directions &amp; Send Inquiry
+                Send Inquiry
               </Link>
               <a
                 href={buildWhatsAppUrl(
-                  config?.primaryWhatsappNumber || '8341162234',
-                  'Hello Splendor Interiors! I would like to schedule a showroom visit in Morampudi, Rajamahendravaram.'
+                  config?.primaryWhatsappNumber || DEFAULT_WHATSAPP_NUMBER,
+                  DEFAULT_WHATSAPP_MESSAGE
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full bg-[#1E6E43] text-white text-xs font-semibold hover:bg-[#165533] transition-colors"
               >
-                <MessageCircle className="w-4 h-4" /> WhatsApp Showroom Desk
+                <MessageCircle className="w-4 h-4" /> WhatsApp Chinni
               </a>
             </div>
           </div>

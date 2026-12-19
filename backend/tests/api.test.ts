@@ -129,25 +129,35 @@ test('CORS allows localhost and Render frontend origins (including OPTIONS prefl
   });
 });
 
-test('GET /api/categories returns active categories with product counts', async () => {
+test('GET /api/categories returns active canonical categories with product counts', async () => {
   const originalFind = CategoryModel.find.bind(CategoryModel);
   const originalAggregate = ProductModel.aggregate.bind(ProductModel);
 
   (CategoryModel as unknown as Record<string, unknown>).find = () => ({
     sort: async () => [
       {
-        id: 'cat-sofas',
+        id: 'cat-kitchens',
         toJSON: () => ({
-          id: 'cat-sofas',
-          name: 'Sofas & Seating',
-          slug: 'sofas-seating',
+          id: 'cat-kitchens',
+          name: 'Modular Kitchens',
+          slug: 'modular-kitchens',
+          isActive: true,
+        }),
+      },
+      {
+        id: 'cat-wardrobes',
+        toJSON: () => ({
+          id: 'cat-wardrobes',
+          name: 'Wardrobes',
+          slug: 'wardrobes',
           isActive: true,
         }),
       },
     ],
   });
   (ProductModel as unknown as Record<string, unknown>).aggregate = async () => [
-    { _id: 'cat-sofas', count: 4 },
+    { _id: 'cat-kitchens', count: 4 },
+    { _id: 'cat-wardrobes', count: 2 },
   ];
 
   try {
@@ -159,12 +169,35 @@ test('GET /api/categories returns active categories with product counts', async 
         categories: Array<{ name: string; slug: string; _count: { products: number } }>;
       };
       assert.equal(body.success, true);
-      assert.equal(body.categories.length, 1);
-      assert.equal(body.categories[0].name, 'Sofas & Seating');
+      assert.equal(body.categories.length, 2);
+      assert.equal(body.categories[0].name, 'Modular Kitchens');
       assert.equal(body.categories[0]._count.products, 4);
+      assert.equal(body.categories[1].name, 'Wardrobes');
+      assert.equal(body.categories[1]._count.products, 2);
     });
   } finally {
     (CategoryModel as unknown as Record<string, unknown>).find = originalFind;
     (ProductModel as unknown as Record<string, unknown>).aggregate = originalAggregate;
   }
+});
+
+test('GET /api/auth/google/status and POST /api/auth/google handle missing OAuth configuration safely', async () => {
+  await withServer(async (baseUrl) => {
+    const statusRes = await fetch(`${baseUrl}/api/auth/google/status`);
+    assert.equal(statusRes.status, 200);
+    const statusBody = (await statusRes.json()) as { success: boolean; configured: boolean };
+    assert.equal(statusBody.success, true);
+
+    if (!statusBody.configured) {
+      const loginRes = await fetch(`${baseUrl}/api/auth/google`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential: 'fake-token-for-test-check' }),
+      });
+      assert.equal(loginRes.status, 503);
+      const loginBody = (await loginRes.json()) as { success: boolean; code: string };
+      assert.equal(loginBody.success, false);
+      assert.equal(loginBody.code, 'GOOGLE_OAUTH_NOT_CONFIGURED');
+    }
+  });
 });

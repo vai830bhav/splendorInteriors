@@ -1,6 +1,12 @@
 import { Link } from 'react-router-dom';
-import { Instagram, MapPin, Phone, ShieldCheck, ArrowUpRight } from 'lucide-react';
+import { Instagram, MapPin, Phone, ShieldCheck, ArrowUpRight, Navigation } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import {
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
+  SHOP_MAPS_URL,
+  UPDATED_LOGO_URL,
+} from '../lib/format';
 
 export function Footer() {
   const { config, categories } = useStore();
@@ -8,8 +14,14 @@ export function Footer() {
   const contacts = config?.contacts || [
     { name: 'Chinni', phone: '8341162234', role: 'Design & Sales Lead' },
     { name: 'Sudhakar', phone: '9866237360', role: 'Furniture & Custom Orders' },
-    { name: 'Manohar', phone: '9491115400', role: 'Interior Projects & Delivery' },
   ];
+  const businessHours =
+    config?.businessHours && config.businessHours.length > 0
+      ? config.businessHours
+      : [
+          { day: 'Monday – Saturday', hours: '9:30 AM – 7:00 PM' },
+          { day: 'Sunday', hours: 'Closed' },
+        ];
 
   return (
     <footer className="bg-[#2C1E16] text-[#EFE9DF] border-t border-[#4A3528]">
@@ -17,9 +29,9 @@ export function Footer() {
         {/* Brand & Address */}
         <div className="space-y-4">
           <Link to="/" className="inline-flex items-center gap-3 group">
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white border border-[#B5945B]/60 p-0.5 flex items-center justify-center overflow-hidden shrink-0 group-hover:border-[#B5945B] transition-colors">
+            <div className="splendor-logo-frame w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white border border-[#B5945B]/60 p-0.5 flex items-center justify-center overflow-hidden shrink-0 group-hover:border-[#B5945B] transition-colors">
               <img
-                src="/images/Logo.jpeg"
+                src={UPDATED_LOGO_URL}
                 alt="Splendor Interiors — For Beautiful Living Ideas"
                 className="w-full h-full object-contain"
               />
@@ -39,22 +51,37 @@ export function Footer() {
             crafted for refined Indian homes.
           </p>
 
-          <div className="flex items-start gap-2.5 text-sm text-[#D6CBBE]">
-            <MapPin className="w-4 h-4 text-[#B5945B] shrink-0 mt-1" />
-            <span>
-              {config?.businessAddress ||
-                '89-25-31/3, Beside SBI, Sai Nagar, Morampudi, Rajamahendravaram, Andhra Pradesh, India.'}
-            </span>
+          <div className="space-y-2">
+            <a
+              href={SHOP_MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-start gap-2.5 text-sm text-[#D6CBBE] hover:text-[#B5945B] transition-colors"
+            >
+              <MapPin className="w-4 h-4 text-[#B5945B] shrink-0 mt-1" />
+              <span>
+                {config?.businessAddress ||
+                  '89-25-31/3, Beside SBI, Sai Nagar, Morampudi, Rajamahendravaram, Andhra Pradesh, India.'}
+              </span>
+            </a>
+            <a
+              href={SHOP_MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B5945B] hover:text-white transition-colors pl-6"
+            >
+              <Navigation className="w-3.5 h-3.5" /> Get Directions
+            </a>
           </div>
 
           <a
-            href={config?.instagramUrl || 'https://www.instagram.com/splendor_interior_rjy/'}
+            href={config?.instagramUrl || INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-sm text-[#B5945B] hover:text-white transition-colors"
           >
             <Instagram className="w-4 h-4" />
-            @{config?.instagramHandle || 'splendor_interior_rjy'}
+            @{config?.instagramHandle || INSTAGRAM_HANDLE}
             <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
         </div>
@@ -154,7 +181,7 @@ export function Footer() {
 
           <div className="pt-1 text-xs text-[#D6CBBE] space-y-1">
             <p className="font-semibold text-white uppercase tracking-wider text-[11px]">Showroom Hours</p>
-            {(config?.businessHours || []).map((h) => (
+            {businessHours.map((h) => (
               <p key={h.day}>
                 {h.day}: <span className="text-[#B5945B]">{h.hours}</span>
               </p>

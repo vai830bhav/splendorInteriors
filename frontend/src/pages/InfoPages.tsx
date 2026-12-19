@@ -12,7 +12,16 @@ import {
 import { api, getApiErrorMessage } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import { useSEO } from '../hooks/useSEO';
-import { buildWhatsAppUrl, onImageErrorFallback } from '../lib/format';
+import {
+  buildWhatsAppUrl,
+  DEFAULT_WHATSAPP_MESSAGE,
+  DEFAULT_WHATSAPP_NUMBER,
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
+  onImageErrorFallback,
+  SHOP_MAPS_EMBED_URL,
+  SHOP_MAPS_URL,
+} from '../lib/format';
 
 export function AboutPage() {
   useSEO({
@@ -80,7 +89,7 @@ export function AboutPage() {
           },
           {
             title: 'Personal Showroom Guidance',
-            desc: 'Speak directly with Chinni, Sudhakar, or Manohar at our Sai Nagar, Morampudi showroom for fabric and finish sampling.',
+            desc: 'Speak directly with Chinni or Sudhakar at our Sai Nagar, Morampudi showroom for fabric and finish sampling.',
           },
         ].map((card) => (
           <div key={card.title} className="bg-white rounded-2xl border border-[#E3D9C8] p-7 space-y-2">
@@ -88,6 +97,12 @@ export function AboutPage() {
             <p className="text-sm text-[#6E6259] leading-relaxed">{card.desc}</p>
           </div>
         ))}
+      </div>
+
+      <div className="pt-4 border-t border-[#E8DFD1]/70 flex justify-end">
+        <p className="text-xs text-[#8E8278] text-right tracking-wide">
+          Website Developed by Velumuri Vaibhav
+        </p>
       </div>
     </div>
   );
@@ -97,9 +112,16 @@ export function ContactPage() {
   useSEO({
     title: 'Contact Us & Showroom Location | Splendor Interiors',
     description:
-      'Visit Splendor Interiors at Morampudi, Rajamahendravaram or contact Chinni (8341162234), Sudhakar (9866237360), and Manohar (9491115400).',
+      'Visit Splendor Interiors at Morampudi, Rajamahendravaram or contact Chinni (8341162234) and Sudhakar (9866237360).',
   });
   const { config, showToast } = useStore();
+  const businessHours =
+    config?.businessHours && config.businessHours.length > 0
+      ? config.businessHours
+      : [
+          { day: 'Monday – Saturday', hours: '9:30 AM – 7:00 PM' },
+          { day: 'Sunday', hours: 'Closed' },
+        ];
   const [form, setForm] = useState({
     name: '',
     phone: '',
@@ -144,12 +166,25 @@ export function ContactPage() {
           <div className="bg-white rounded-3xl border border-[#E3D9C8] p-6 space-y-5">
             <div className="flex items-start gap-3">
               <MapPin className="w-5 h-5 text-[#B5945B] shrink-0 mt-1" />
-              <div>
+              <div className="space-y-1.5">
                 <h2 className="font-display text-xl font-semibold">Showroom Address</h2>
-                <p className="text-sm text-[#4A3528] mt-1">
+                <a
+                  href={SHOP_MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-sm text-[#4A3528] hover:text-[#94743D] transition-colors"
+                >
                   {config?.businessAddress ||
                     '89-25-31/3, Beside SBI, Sai Nagar, Morampudi, Rajamahendravaram, Andhra Pradesh, India.'}
-                </p>
+                </a>
+                <a
+                  href={SHOP_MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#94743D] hover:underline"
+                >
+                  Get Directions on Google Maps →
+                </a>
               </div>
             </div>
 
@@ -177,7 +212,7 @@ export function ContactPage() {
               <h3 className="text-xs font-semibold uppercase tracking-wider text-[#6E6259] flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-[#B5945B]" /> Business Hours
               </h3>
-              {(config?.businessHours || []).map((h) => (
+              {businessHours.map((h) => (
                 <div key={h.day} className="flex justify-between text-sm text-[#4A3528]">
                   <span>{h.day}</span>
                   <span className="font-semibold text-[#1F1A17]">{h.hours}</span>
@@ -188,22 +223,30 @@ export function ContactPage() {
             <div className="flex flex-wrap gap-3 pt-2">
               <a
                 href={buildWhatsAppUrl(
-                  config?.primaryWhatsappNumber || '8341162234',
-                  'Hello Splendor Interiors! I would like to inquire about furniture and interiors.'
+                  config?.primaryWhatsappNumber || DEFAULT_WHATSAPP_NUMBER,
+                  DEFAULT_WHATSAPP_MESSAGE
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1E6E43] text-white text-xs font-semibold"
               >
-                <MessageCircle className="w-4 h-4" /> WhatsApp Us
+                <MessageCircle className="w-4 h-4" /> WhatsApp Chinni
               </a>
               <a
-                href={config?.instagramUrl || 'https://www.instagram.com/splendor_interior_rjy/'}
+                href={SHOP_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#B5945B] text-[#1F1A17] text-xs font-semibold hover:bg-[#C9AA72] transition-colors"
+              >
+                <MapPin className="w-4 h-4" /> Get Directions
+              </a>
+              <a
+                href={config?.instagramUrl || INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2C1E16] text-white text-xs font-semibold"
               >
-                <Instagram className="w-4 h-4" /> @{config?.instagramHandle || 'splendor_interior_rjy'}
+                <Instagram className="w-4 h-4" /> @{config?.instagramHandle || INSTAGRAM_HANDLE}
               </a>
             </div>
           </div>
@@ -211,7 +254,7 @@ export function ContactPage() {
           <div className="rounded-3xl overflow-hidden border border-[#E3D9C8] bg-white h-64">
             <iframe
               title="Splendor Interiors Morampudi Rajamahendravaram Map"
-              src="https://www.google.com/maps?q=Morampudi,Rajamahendravaram,Andhra+Pradesh,India&output=embed"
+              src={SHOP_MAPS_EMBED_URL}
               className="w-full h-full border-0"
               loading="lazy"
             />
@@ -363,8 +406,8 @@ export function InteriorDesignPage() {
           </p>
           <a
             href={buildWhatsAppUrl(
-              config?.primaryWhatsappNumber || '8341162234',
-              'Hello Splendor Interiors! I would like to book an interior design consultation.'
+              config?.primaryWhatsappNumber || DEFAULT_WHATSAPP_NUMBER,
+              DEFAULT_WHATSAPP_MESSAGE
             )}
             target="_blank"
             rel="noopener noreferrer"
@@ -488,11 +531,11 @@ export function FaqPage() {
     },
     {
       q: 'How do I purchase a product or request a custom quote?',
-      a: 'Browse our catalogue to view product specifications and showroom prices in INR, then click Enquire Now on any product page or contact Chinni (8341162234), Sudhakar (9866237360), or Manohar (9491115400) via phone or WhatsApp.',
+      a: 'Browse our catalogue to view product specifications and showroom prices in INR, then click Enquire Now on any product page or contact Chinni (8341162234) or Sudhakar (9866237360) via phone or WhatsApp.',
     },
     {
       q: 'How do I book a modular kitchen or full-home interior project?',
-      a: 'Visit our Interior Design Services page or call Chinni (8341162234), Sudhakar (9866237360), or Manohar (9491115400) to schedule a site measurement in Rajamahendravaram.',
+      a: 'Visit our Interior Design Services page or call Chinni (8341162234) or Sudhakar (9866237360) to schedule a site measurement in Rajamahendravaram.',
     },
   ];
 

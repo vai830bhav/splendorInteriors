@@ -4,11 +4,15 @@ import { baseSchemaOptions } from './schemaHelpers.js';
 
 export type UserRole = 'CUSTOMER' | 'ADMIN' | 'SUPER_ADMIN';
 
+export type AuthProvider = 'LOCAL' | 'GOOGLE';
+
 export interface IUser extends Document {
   name: string;
   email: string;
   phone: string | null;
-  passwordHash: string;
+  passwordHash: string | null;
+  googleId: string | null;
+  authProvider: AuthProvider;
   role: UserRole;
   isActive: boolean;
   createdAt: Date;
@@ -28,7 +32,13 @@ const UserSchema = new Schema<IUser>(
       maxlength: 191,
     },
     phone: { type: String, default: null, trim: true, maxlength: 20 },
-    passwordHash: { type: String, required: true },
+    passwordHash: { type: String, default: null },
+    googleId: { type: String, default: null, index: true },
+    authProvider: {
+      type: String,
+      enum: ['LOCAL', 'GOOGLE'],
+      default: 'LOCAL',
+    },
     role: {
       type: String,
       enum: ['CUSTOMER', 'ADMIN', 'SUPER_ADMIN'],
@@ -41,6 +51,7 @@ const UserSchema = new Schema<IUser>(
 );
 
 UserSchema.methods.comparePassword = async function (candidate: string): Promise<boolean> {
+  if (!this.passwordHash) return false;
   return bcrypt.compare(candidate, this.passwordHash);
 };
 

@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api, getApiErrorMessage } from '../../lib/api';
 import { useStore } from '../../context/StoreContext';
 import { useSEO } from '../../hooks/useSEO';
+import { UPDATED_LOGO_URL } from '../../lib/format';
 
 export function AdminLoginPage() {
   useSEO({ title: 'Admin Login | Splendor Interiors' });
@@ -40,10 +41,10 @@ export function AdminLoginPage() {
         <div className="text-center space-y-2.5">
           <Link
             to="/"
-            className="w-20 h-20 rounded-2xl bg-white border border-[#E3D9C8] shadow-sm p-1 flex items-center justify-center mx-auto overflow-hidden hover:border-[#B5945B] transition-colors"
+            className="splendor-logo-frame w-20 h-20 rounded-2xl bg-white border border-[#E3D9C8] shadow-sm p-1 flex items-center justify-center mx-auto overflow-hidden hover:border-[#B5945B] transition-colors"
           >
             <img
-              src="/images/Logo.jpeg"
+              src={UPDATED_LOGO_URL}
               alt="Splendor Interiors — For Beautiful Living Ideas"
               className="w-full h-full object-contain"
             />

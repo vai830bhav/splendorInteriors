@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { X, MessageCircle, ArrowRight, Phone, Mail } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { buildWhatsAppUrl, formatINR, onImageErrorFallback } from '../lib/format';
+import {
+  buildWhatsAppUrl,
+  DEFAULT_WHATSAPP_NUMBER,
+  formatINR,
+  onImageErrorFallback,
+} from '../lib/format';
 
 export function QuickViewModal() {
   const { quickViewProduct, setQuickViewProduct, config } = useStore();
@@ -22,13 +27,13 @@ export function QuickViewModal() {
   const price = Number(activeVariant ? activeVariant.price : quickViewProduct.basePrice);
   const imageUrl =
     activeVariant?.imageUrl || quickViewProduct.images[0]?.url || '/images/hero-living.jpg';
-  const primaryPhone = config?.primaryWhatsappNumber || '8341162234';
+  const primaryPhone = config?.primaryWhatsappNumber || DEFAULT_WHATSAPP_NUMBER;
 
   const whatsappUrl = buildWhatsAppUrl(
     primaryPhone,
-    `Hello Splendor Interiors! I would like to enquire about "${quickViewProduct.name}" (${
+    `Hello Splendor Interiors, I am interested in "${quickViewProduct.name}" (${
       activeVariant ? `${activeVariant.colorName} / ${activeVariant.size} - ` : ''
-    }SKU: ${activeVariant?.sku || quickViewProduct.sku}, Price: ${formatINR(price)}).`
+    }SKU: ${activeVariant?.sku || quickViewProduct.sku}, Price: ${formatINR(price)}). Please share more details.`
   );
 
   return (

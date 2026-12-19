@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   CheckCircle2,
-  Heart,
   Mail,
   MapPin,
   MessageCircle,
@@ -16,7 +15,12 @@ import {
 import { api, getApiErrorMessage } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import { useSEO } from '../hooks/useSEO';
-import { buildWhatsAppUrl, formatINR, onImageErrorFallback } from '../lib/format';
+import {
+  buildWhatsAppUrl,
+  DEFAULT_WHATSAPP_NUMBER,
+  formatINR,
+  onImageErrorFallback,
+} from '../lib/format';
 import type { Product } from '../types';
 import { ProductCard } from '../components/ProductCard';
 
@@ -30,7 +34,7 @@ interface PinCheckState {
 
 export function ProductDetailsPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { toggleWishlist, wishlistIds, config, user, showToast } = useStore();
+  const { config, user, showToast } = useStore();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [related, setRelated] = useState<Product[]>([]);
@@ -145,8 +149,7 @@ export function ProductDetailsPage() {
           },
         ];
   const currentImgUrl = activeVariant?.imageUrl || gallery[activeImage]?.url || gallery[0].url;
-  const isWishlisted = wishlistIds.includes(product.id);
-  const primaryPhone = config?.primaryWhatsappNumber || '8341162234';
+  const primaryPhone = config?.primaryWhatsappNumber || DEFAULT_WHATSAPP_NUMBER;
 
   const autoFilledProductLabel = activeVariant
     ? `${product.name} (${activeVariant.colorName} · ${activeVariant.size})`
@@ -219,9 +222,9 @@ export function ProductDetailsPage() {
 
   const whatsappInquiryUrl = buildWhatsAppUrl(
     primaryPhone,
-    `Hello Splendor Interiors! I would like to enquire about "${autoFilledProductLabel}" (SKU: ${
+    `Hello Splendor Interiors, I am interested in "${autoFilledProductLabel}" (SKU: ${
       activeVariant?.sku || product.sku
-    }, Listed Price: ${formatINR(price)}). Please share availability & purchase details.`
+    }, Listed Price: ${formatINR(price)}). Please share more details.`
   );
 
   const scrollToEnquiry = () => {
@@ -310,18 +313,6 @@ export function ProductDetailsPage() {
               <span className="text-xs uppercase tracking-[0.18em] text-[#94743D] font-semibold">
                 {product.category?.name} · SKU {activeVariant?.sku || product.sku}
               </span>
-              <button
-                type="button"
-                onClick={() => void toggleWishlist(product)}
-                className={`p-2 rounded-full border transition-colors ${
-                  isWishlisted
-                    ? 'bg-[#B5945B] border-[#B5945B] text-white'
-                    : 'bg-white border-[#D8CDBE] text-[#2C1E16] hover:border-[#B5945B]'
-                }`}
-                aria-label="Toggle wishlist"
-              >
-                <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
-              </button>
             </div>
 
             <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#1F1A17] leading-tight">

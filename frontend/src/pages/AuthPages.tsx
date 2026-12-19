@@ -4,6 +4,7 @@ import { MapPin, Plus, Trash2, User as UserIcon } from 'lucide-react';
 import { api, getApiErrorMessage } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import { useSEO } from '../hooks/useSEO';
+import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import type { Address } from '../types';
 
 export function LoginPage() {
@@ -76,6 +77,8 @@ export function LoginPage() {
             {loading ? 'Signing In...' : 'Sign In'}
           </button>
         </form>
+
+        <GoogleSignInButton />
 
         <p className="text-center text-xs text-[#6E6259]">
           New to Splendor Interiors?{' '}
@@ -183,6 +186,8 @@ export function RegisterPage() {
             {loading ? 'Creating Account...' : 'Create Account'}
           </button>
         </form>
+
+        <GoogleSignInButton />
 
         <p className="text-center text-xs text-[#6E6259]">
           Already have an account?{' '}

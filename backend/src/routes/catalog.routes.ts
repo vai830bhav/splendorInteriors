@@ -14,6 +14,39 @@ import { optionalAuth } from '../middleware/auth.js';
 import { checkPinCodeServiceability } from '../utils/pricing.js';
 import { getPublicConfig } from '../services/settings.service.js';
 import { inquiryLimiter } from '../middleware/rateLimit.js';
+import {
+  CANONICAL_CATEGORIES,
+  CANONICAL_CATEGORY_SLUGS,
+  resolveCanonicalSlug,
+} from '../config/catalogCategories.js';
+
+let canonicalSyncDone = false;
+
+async function ensureCanonicalCategoriesAvailable() {
+  if (canonicalSyncDone || mongoose.connection.readyState !== 1) return;
+  try {
+    await Promise.all(
+      CANONICAL_CATEGORIES.map((cat) =>
+        CategoryModel.updateOne(
+          { slug: cat.slug },
+          {
+            $set: {
+              name: cat.name,
+              description: cat.description,
+              imageUrl: cat.imageUrl,
+              displayOrder: cat.displayOrder,
+              isActive: true,
+            },
+          },
+          { upsert: true }
+        )
+      )
+    );
+    canonicalSyncDone = true;
+  } catch (err) {
+    console.warn('Canonical category sync skipped:', err);
+  }
+}
 
 const router = Router();
 export const categoriesRouter = Router();
@@ -88,19 +121,57 @@ router.get(
 categoriesRouter.get(
   '/',
   asyncHandler(async (_req, res) => {
-    const [categories, counts] = await Promise.all([
-      CategoryModel.find({ isActive: true }).sort({ displayOrder: 1 }),
+    await ensureCanonicalCategoriesAvailable();
+
+    const [categories, counts, legacyDocs] = await Promise.all([
+      CategoryModel.find({
+        isActive: true,
+        slug: { $in: CANONICAL_CATEGORY_SLUGS },
+      }).sort({ displayOrder: 1 }),
       ProductModel.aggregate<{ _id: mongoose.Types.ObjectId; count: number }>([
         { $match: { isActive: true } },
         { $group: { _id: '$categoryId', count: { $sum: 1 } } },
       ]),
+      mongoose.connection.readyState === 1
+        ? CategoryModel.find({ slug: 'modular-kitchen' }).select('_id slug').lean()
+        : Promise.resolve([]),
     ]);
 
     const countMap = new Map(counts.map((c) => [String(c._id), c.count]));
-    const formatted = categories.map((cat) => ({
-      ...cat.toJSON(),
-      _count: { products: countMap.get(cat.id) ?? 0 },
-    }));
+    const legacyModularCount = legacyDocs.reduce(
+      (sum, doc) => sum + (countMap.get(String(doc._id)) ?? 0),
+      0
+    );
+
+    const bySlug = new Map(
+      categories.map((cat) => {
+        const json = cat.toJSON() as Record<string, unknown> & { slug?: string; id?: string };
+        return [String(json.slug || ''), { cat, json }];
+      })
+    );
+
+    const canonicalOrdered = CANONICAL_CATEGORIES.map((spec) => bySlug.get(spec.slug)).filter(
+      (entry): entry is NonNullable<typeof entry> => Boolean(entry)
+    );
+
+    // Fallback to raw active query result if running with a minimal test double
+    const listToFormat =
+      canonicalOrdered.length > 0
+        ? canonicalOrdered.map((entry) => entry.cat)
+        : categories.filter((c) => {
+            const json = c.toJSON() as { slug?: string };
+            return !json.slug || CANONICAL_CATEGORY_SLUGS.includes(json.slug);
+          });
+
+    const formatted = listToFormat.map((cat) => {
+      const json = cat.toJSON() as Record<string, unknown> & { slug?: string };
+      const ownCount = countMap.get(cat.id) ?? 0;
+      const extraLegacy = json.slug === 'modular-kitchens' ? legacyModularCount : 0;
+      return {
+        ...json,
+        _count: { products: ownCount + extraLegacy },
+      };
+    });
 
     res.json({ success: true, categories: formatted });
   })
@@ -109,16 +180,29 @@ categoriesRouter.get(
 categoriesRouter.get(
   '/:slug',
   asyncHandler(async (req, res) => {
-    const category = await CategoryModel.findOne({
-      slug: String(req.params.slug),
+    await ensureCanonicalCategoriesAvailable();
+    const requestedSlug = String(req.params.slug);
+    const canonical = resolveCanonicalSlug(requestedSlug);
+    const lookupSlugs = canonical
+      ? [canonical.slug, ...(canonical.legacySlugs || [])]
+      : [requestedSlug];
+
+    const matchingCats = await CategoryModel.find({
+      slug: { $in: lookupSlugs },
       isActive: true,
     });
+    const category =
+      matchingCats.find((c) => c.slug === (canonical?.slug || requestedSlug)) || matchingCats[0];
+
     if (!category) {
       throw new AppError('Category not found.', 404, 'CATEGORY_NOT_FOUND');
     }
 
+    const allCategoryIds = await CategoryModel.find({ slug: { $in: lookupSlugs } })
+      .select('_id')
+      .lean();
     const productCount = await ProductModel.countDocuments({
-      categoryId: category._id,
+      categoryId: { $in: allCategoryIds.map((c) => c._id) },
       isActive: true,
     });
 
@@ -149,15 +233,21 @@ router.get(
     const filter: FilterQuery<IProduct> = { isActive: true };
 
     if (categorySlug) {
-      const cat = await CategoryModel.findOne({ slug: categorySlug }).select('_id').lean();
-      if (!cat) {
+      const canonical = resolveCanonicalSlug(categorySlug);
+      const slugsToMatch = canonical
+        ? [canonical.slug, ...(canonical.legacySlugs || [])]
+        : [categorySlug];
+      const matchingCats = await CategoryModel.find({ slug: { $in: slugsToMatch } })
+        .select('_id')
+        .lean();
+      if (matchingCats.length === 0) {
         return res.json({
           success: true,
           products: [],
           pagination: { page, limit, total: 0, totalPages: 1 },
         });
       }
-      filter.categoryId = cat._id;
+      filter.categoryId = { $in: matchingCats.map((c) => c._id) };
     }
 
     if (search) {

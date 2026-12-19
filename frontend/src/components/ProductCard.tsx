@@ -1,7 +1,12 @@
 import { Link } from 'react-router-dom';
-import { Eye, Heart, MessageCircle, Star } from 'lucide-react';
+import { Eye, MessageCircle, Star } from 'lucide-react';
 import type { Product } from '../types';
-import { buildWhatsAppUrl, formatINR, onImageErrorFallback } from '../lib/format';
+import {
+  buildWhatsAppUrl,
+  DEFAULT_WHATSAPP_NUMBER,
+  formatINR,
+  onImageErrorFallback,
+} from '../lib/format';
 import { useStore } from '../context/StoreContext';
 
 interface ProductCardProps {
@@ -9,8 +14,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const { config, toggleWishlist, wishlistIds, setQuickViewProduct } = useStore();
-  const isWishlisted = wishlistIds.includes(product.id);
+  const { config, setQuickViewProduct } = useStore();
 
   const primaryImg = product.images[0]?.url || '/images/hero-living.jpg';
   const secondaryImg = product.images[1]?.url || primaryImg;
@@ -21,8 +25,8 @@ export function ProductCard({ product }: ProductCardProps) {
     compareAt && compareAt > price ? Math.round(((compareAt - price) / compareAt) * 100) : 0;
 
   const whatsappUrl = buildWhatsAppUrl(
-    config?.primaryWhatsappNumber || '8341162234',
-    `Hello Splendor Interiors! I would like to enquire about "${product.name}" (Listed Price: ${formatINR(price)}).`
+    config?.primaryWhatsappNumber || DEFAULT_WHATSAPP_NUMBER,
+    `Hello Splendor Interiors, I am interested in "${product.name}" (Listed Price: ${formatINR(price)}). Please share more details.`
   );
 
   return (
@@ -62,21 +66,8 @@ export function ProductCard({ product }: ProductCardProps) {
           )}
         </div>
 
-        {/* Wishlist & Quick View Buttons */}
+        {/* Quick View Button */}
         <div className="absolute top-3 right-3 flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={() => void toggleWishlist(product)}
-            aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
-            className={`w-9 h-9 rounded-full flex items-center justify-center shadow-md transition-colors ${
-              isWishlisted
-                ? 'bg-[#B5945B] text-white'
-                : 'bg-white/90 text-[#2C1E16] hover:bg-[#2C1E16] hover:text-white'
-            }`}
-          >
-            <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
-          </button>
-
           <button
             type="button"
             onClick={() => setQuickViewProduct(product)}
